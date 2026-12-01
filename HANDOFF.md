@@ -64,6 +64,7 @@
 
 | 用途 | 場所 |
 | --- | --- |
+| 瞬き独立化後・指定9/23録画の現状動画 | `results/mouth-camera-video-20261201-take0923/avatar.mp4`。901枚・30.033秒・1280×720/30fps、正規ユーザーtcap/auto-custom。最新の口・瞬き独立化を含む。現行FP16再推論と撮影時計から再生、標準正面・画像位置追従OFF。全編復号済み。実際は閉口なのに開く問題は調査のみで未修正 |
 | 口追従・独立カメラ実装後の旧動画 | `results/mouth-camera-video-20261201/avatar.mp4`。9/11保存1200観測、40.033秒・30fps・1201枚、正規ユーザーtcap/auto-custom。追加の瞬き独立化は含まない。標準正面・画像位置追従OFF、保存構図は不使用。操作デモや新旧比較ではなく現状1本。全編復号済み、口の品質はユーザー確認待ち |
 | 通常の検証アバター | `builds/player/avatars/haolan.tcap`。ユーザー提供の `C:/Users/LLMTEST/Desktop/avatar.tcap` と同一（SHA256 `0ADC289B5B2B1C871573FEF108C6AAC0EB8310F82ED7F95D34D52872C67D2C44`）。auto-customを適用。エージェントが独自に再書き出したアバターへ戻さない。廃止済みデモ専用キーは使わない |
 | 今回の症状のアバター | `builds/releases/0.1.3/TanakaCap/avatars/avatar.tcap`（改変済みHAOLAN）。人工入力の調査結果は`results/hand-sides-modified-20260923/`、配布版は`results/hand-sides-release-20260923/` |
