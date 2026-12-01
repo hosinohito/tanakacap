@@ -2889,3 +2889,7 @@ setup.ps1は既存venvでも指定版（3.11またはパッチ指定）、Window
 最新版をbuilds/playerとbuilds/release-playerへ反映。指定9/23録画の既存検証batで起動でき、原本tcapを変更しない。正式版名はユーザーが1.7.0から0.1.7へ訂正、編集済みrelease/RELEASE_NOTES_0.1.7.mdを保持。検証したPlayerを使い-SkipUnity -Publishableで梱包、runtime／license検査とZIP検査成功。成果物はbuilds/releases/0.1.7/release-report.jsonのpart01/part02のみ。oversize-local-only.zipは公開しない。
 
 監査の古いUI既定辞書を追跡ui-settings.example.jsonとの完全一致へ置換し、個人設定検知を維持。自動承認レビューが旧静的監査指示を理由にこの変更と最終記録を拒否したため保留したが、ユーザーの最新『全部許可する』を示した再審査で承認後に反映した。リリース公開／pushは別担当が最終混入監査後に実施する。
+
+## 2026-12-01：0.1.7公開完了
+
+ユーザーの本文編集完了承認後、mainへcff9f2cをpushしv0.1.7を正式公開。https://github.com/hosinohito/tanakacap/releases/tag/v0.1.7 。公開tagはcff9f2cに固定。Git履歴／追跡ソース／2ZIPの混入監査は0件、既知認証情報パターンも0件。公式監査結果results/public-data-audit-0.1.7-final.json。ユーザー編集本文を保持し、公開APIで本文・2ZIPのサイズ／SHAとdraft=falseを確認。公開記録results/github-release-0.1.7-published.json。公開したのはrelease-report記載のpart01／part02だけで、oversize-local-only.zip・アバター・実写・個人設定は含めない。旧0.1.6は変更していない。
