@@ -128,7 +128,10 @@ namespace TanakaCap {
    else {
     float i=Has("i")?Mathf.Max(0,width)*.7f:0;
     Put("a",open*(1-(Has("o")?round:0))*(1-i));Put("i",open*(1-round)*i);
-    Put("o",open*round);Put("u",(1-open)*round*.7f);Put("jawFallback",Has("a")?0:open);
+    // MMD/viseme "u" is an opening vowel, not a closed-lip pucker.
+    // Never let it open the lips beyond the observed opening. A dedicated
+    // ARKit pucker below remains independent so closed pursing still works.
+    Put("o",open*round);Put("u",Mathf.Min(open,(1-open)*round*.7f));Put("jawFallback",Has("a")?0:open);
     Put("funnel",open*round);Put("pucker",round*(1-open*.5f));
    }
    Group(new[]{"wideL","wideR"},new[]{Mathf.Max(0,width),Mathf.Max(0,width)});

@@ -2845,3 +2845,19 @@ builds/playerとbuilds/release-playerへ反映、デスクトップ検証bat維�
 自動承認レビューが古い「候補収集のみ」を根拠にコード・文書・入力選択を一時拒否。最新の実装指示原文を示して同じ必要範囲を再審査し承認後に反映した。拒否された追加監査全文の文書化は再開せず、今回の明示実装に必要な仕様・検証記録だけを更新した。
 
 指定9/23録画の最新版動画はresults/mouth-camera-video-20261201-take0923/avatar.mp4。901枚/30.033秒/1280×720/30fps。現行FP16通常推論で901枚を再処理し、元動画・撮影時計SHAと件数を照合して再生入力を作成。推論結果results/20261201T071638-672594Z-rtmw3d-x-384。口・瞬き独立化を含む最終DLLと正規ユーザーtcapを使用、auto-custom・頭可変・画像位置OFF・標準正面。Player正常終了と全編復号成功、10秒のアバター画像確認済み。条件とSHAは動画隣のreport.json。実際は閉口なのに口が開く問題は原因調査のみで、今回の動画にはその修正を含まない。
+
+## 2026-12-01：閉口修正と実写相対位置モードの動画
+
+ユーザーが口の修正を指示し、直前の調査のみ制約を解除。次の指定9/23録画動画は実写相対位置モードをONにする。名称はユーザー訂正に従いUI・現在仕様・利用/開発文書・HANDOFFで「実写相対位置モード」へ統一。内部image_position/--follow-image-positionは維持、製品既定OFFは変更せず検証用個人設定だけONにした。過去の作業履歴で使った画像内位置等は同機能の旧呼称であり、現在名は今回の記載に従う。
+
+口の基本開口の固定基準だけでは微小な推定隙間が開口へ増幅され、方向確認のdeadbandに小さな正値が残ること、さらにMMD「う」が開口0でも丸さから出力されることを切り分けた。MouthOpeningで限定したnear-closed支持から固定中央値を取得し、未校正時にも同じヒステリシスを適用。成立条件・閾値はEXPRESSION_PORTABILITYの現行仕様へ記載。確実閉口時は開口成分の方向確認と平均履歴だけを0へそろえ、その他の表情は保持する。MMD「う」はmin(open,(1-open)*round*.7)へ制限。専用ARKit puckerの閉唇すぼめを消さず、アバター原本は変更しない。
+
+9/23の同じ保存顔観測901件から口処理だけ再計算。顔有効895件の開口0は105→781、開口p95は.4186→.2668、最大1は維持。6.896秒で基準.04651を取得し、その直前/直後の開口0で段差なし。正解の閉口ラベルがないためゼロ率を精度/成功率と扱わない。微小な開口とモデル誤差の区別、顔向きや個人差への汎用性は未確認。results/mouth-closed-fix-20261201/numerical-report.json。
+
+Python全361 tests成功。UI名称変更の25件は通常権限で一時フォルダーACL拒否が出たため、権限を変えず通常Windows環境で再実行成功。Unity BuildReleaseの閉口・開口・pucker検査がexisting/auto双方で成功（TANAKACAP_CLOSED_MOUTH_VOWELS_OK）。実Playerの口/瞼頭独立性・実写相対位置・腕などの回帰成功。ログresults/mouth-closure-build-20261201.log、results/mouth-closure-20261201/motion.log。最終DLL SHA256 17B3294D00D47E375BB30E5737197B0FA53DF2B1DFCEF5163EAAD04D41AB585E。
+
+人工アバターprobeはexisting/auto-custom双方で、全zeroとopen0/round.15が同じ閉口へ戻り、旧MMD「う」由来の歯/口内隙間が消えたことを描画確認。開口.1135の形は残る。同階層probe-existing.mp4/probe-auto-custom.mp4とmouths画像、全編復号成功。これは指定アバター・人工制御での確認であり、実人物の閉口品質の合格ではない。
+
+最終動画results/mouth-closed-fix-20261201/avatar.mp4は指定9/23録画901観測、30.033秒/1280×720/30fps、正規ユーザーtcap/auto-custom、頭可変、実写相対位置モード明示ON、標準正面で保存構図不使用。顔サイズ由来のframed Zは維持。全編復号成功、条件/SHAはreport.json。builds/player/builds/release-playerを更新、検証batを更新し、ユーザーtcap SHA不変を確認。実写表示・実カメラ・ZIP・公開・pushなし。
+
+今回のSPECと検証設定の初回変更は、古い候補収集指示を根拠に自動審査で拒否された。最新の口修正・動画モード・名称統一の原文を示して同じ必要範囲を再審査し承認後に反映した。

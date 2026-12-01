@@ -45,6 +45,14 @@ class DirectionGate:
         self.accepted=self.raw=self.direction=None
         self.time=None
 
+    def settle_component(self, index, value):
+        """Set a separately confirmed endpoint without resetting other channels."""
+        for sample in self.mean.samples:
+            sample[index] = value
+        if self.accepted is not None:
+            self.accepted[index] = self.raw[index] = value
+            self.direction[index] = 0
+
     def update(self, value, now):
         if self.mean.time is not None and now-self.mean.time>.2:
             self.reset()

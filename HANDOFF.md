@@ -12,10 +12,10 @@
 
 ## 現在の作業・公開状態
 
-- **現在の変更**：口の8チャネルの補間を頭角度の追従速度から分離し45/sへ統一。表示カメラから独立した実写相当基準、右ボタン保持でFPS視点／WASD移動、ロール、全構図を戻す正面リセット、自動保存と次回復元を実装済み。右ドラッグ割当変更・リセット統合・自動復元はユーザー確認済み。Python350テスト、Unityビルド検査、実Playerの口独立性・画像位置／顔距離／欠測目線の基準不変、構図保存／復元／リセット／入力条件、保存録画900観測の通常経路を検証。実際のマウス／キー操作感と口の見た目はユーザー確認待ち。要件は[SPEC](docs/SPEC.md#口の追従と独立カメラ操作)、操作は[user_guide](docs/user_guide.txt)、結果はPROGRESS末尾。公開／ZIP作成は未指示。
+- **現在の変更**：口・瞬きの補間を頭追従から分離し45/sへ統一。さらにユーザー指示で閉口基準の校正・開閉ヒステリシス・確実閉口時の開口残留解消とMMD「う」の閉口破りを修正。表示カメラから独立した「実写相対位置モード」、FPS操作・全構図正面リセット・自動保存／次回復元も実装済み。名称は最新ユーザー指定で統一し、内部image_position識別子は維持。Python361テスト、Unityビルド検査、実Player回帰成功。実際のマウス／キー操作感と閉口の実人物品質はユーザー確認待ち。口の条件・限界は[表情仕様](docs/EXPRESSION_PORTABILITY.md#閉口の基準と母音混合)、要件は[SPEC](docs/SPEC.md#口の追従と独立カメラ操作)、操作は[user_guide](docs/user_guide.txt)、結果はPROGRESS末尾。公開／ZIP作成は未指示。
 
 - **[v0.1.6を正式公開済み](https://github.com/hosinohito/tanakacap/releases/tag/v0.1.6)**。ユーザーが比較後に公開を承認。原本再ビルド・Python350テスト・揺れ物/接触の人工検査・実Player検査・混入監査を実施。配布物は `builds/releases/0.1.6-final/release-report.json` 記載のpart01/part02だけ。GitHub上のサイズ・SHA256・承認済み本文を照合済み。公開タグのコミットはd6fa30f。旧0.1.6/途中候補はユーザー指示で削除済み。oversize-local-only.zipは非公開。監査はresults/public-data-audit-0.1.6-final.json、0件。
-- **現在の検証環境**：builds/playerとbuilds/release-playerは口／カメラ操作に加えて瞬きの頭追従分離も反映済み。ユーザー提供tcapの原本は不変。デスクトップtanakacap-test.batは保存録画＋最新版ユーザーアバターを起動する。最新ユーザー指定に合わせui-settings.jsonの録画を9/23（20260923T064052-167149Z）へ変更。瞬きの最新ログは `results/eyelid-20261201/motion.log`、ビルドは `results/eyelid-build-20261201.log`。口／カメラの検査は `results/mouth-camera-20261201/`。揺れ物比較は `results/secondary-audit/comparison.mp4`（左旧/右新）、`verified.mp4`（新のみ）。本家との完全一致・他アバターでの品質は未確認。
+- **現在の検証環境**：builds/playerとbuilds/release-playerは最新閉口修正まで反映済み。ユーザー提供tcapの原本は不変。デスクトップtanakacap-test.batは指定9/23録画（20260923T064052-167149Z）＋最新版ユーザーアバターを起動する。検証用ui-settings.jsonだけ実写相対位置モードON、製品既定OFFは維持。最新ログは `results/mouth-closure-20261201/motion.log`、ビルドは `results/mouth-closure-build-20261201.log`。入力数値は `results/mouth-closed-fix-20261201/numerical-report.json`。以前の独立性検査は `results/eyelid-20261201/`・`results/mouth-camera-20261201/`。本家との完全一致・他アバターでの品質は未確認。
 
 - **0.1.6の内容**：色・標準手接触、腕の横伸展・肘ねじれの改善、画像内XY位置追従（既定OFF）、揺れ物安定化。リリースノート `release/RELEASE_NOTES_0.1.6.md` は承認済み。旧候補を再利用せず新しい配布物を使用する。指定録画は `results/comparison-takes/20260911T235327-031115Z/camera.avi`。
 
@@ -64,6 +64,7 @@
 
 | 用途 | 場所 |
 | --- | --- |
+| 閉口修正後・実写相対位置モードの指定9/23動画 | `results/mouth-closed-fix-20261201/avatar.mp4`。901観測・30.033秒・1280×720/30fps。最新閉口修正＋実写相対位置モードON、正規ユーザーtcap/auto-custom、頭可変・標準正面・顔サイズ由来Zを維持。全編復号済み。既存キー方式／auto-customの人工閉口比較も同階層。条件/SHAはreport.json、実人物品質は確認待ち |
 | 瞬き独立化後・指定9/23録画の現状動画 | `results/mouth-camera-video-20261201-take0923/avatar.mp4`。901枚・30.033秒・1280×720/30fps、正規ユーザーtcap/auto-custom。最新の口・瞬き独立化を含む。現行FP16再推論と撮影時計から再生、標準正面・画像位置追従OFF。全編復号済み。実際は閉口なのに開く問題は調査のみで未修正 |
 | 口追従・独立カメラ実装後の旧動画 | `results/mouth-camera-video-20261201/avatar.mp4`。9/11保存1200観測、40.033秒・30fps・1201枚、正規ユーザーtcap/auto-custom。追加の瞬き独立化は含まない。標準正面・画像位置追従OFF、保存構図は不使用。操作デモや新旧比較ではなく現状1本。全編復号済み、口の品質はユーザー確認待ち |
 | 通常の検証アバター | `builds/player/avatars/haolan.tcap`。ユーザー提供の `C:/Users/LLMTEST/Desktop/avatar.tcap` と同一（SHA256 `0ADC289B5B2B1C871573FEF108C6AAC0EB8310F82ED7F95D34D52872C67D2C44`）。auto-customを適用。エージェントが独自に再書き出したアバターへ戻さない。廃止済みデモ専用キーは使わない |

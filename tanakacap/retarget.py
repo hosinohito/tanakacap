@@ -43,6 +43,7 @@ def packet_from_landmarks(points, scores, sequence, threshold=.3):
             mouth_width = np.linalg.norm(face[48]-face[54])
             opening = np.linalg.norm(face[62]-face[66])/max(mouth_width, 1)
             result.update(faceTracked=True, headRoll=clamp(np.degrees(np.arctan2(axis[1],axis[0])), -35,35),
+                          mouthOpeningRatio=float(opening),
                           headYaw=clamp(-np.dot(nose,horizontal)/distance*100,-60,60),
                           headPitch=clamp((np.dot(nose,vertical)/distance-.55)*70,-35,35),
                           mouth=clamp(3.5*(opening-.035)/.45),mouthWidth=clamp(3.5*(mouth_width/distance-.8)/.35,-1,1),
@@ -80,6 +81,8 @@ class FaceFilter:
         self.head=DirectionGate(.25,float('inf'),block_size,stride)
         self.expression=DirectionGate(.015,float('inf'),block_size,stride)
         self.contour=DirectionGate(.015,float('inf'),block_size,stride)
+        from .mouth_opening import MouthOpening
+        self.opening=MouthOpening()
         from .brows import BrowFilter
         self.brows=BrowFilter(block_size,stride,brow_gain)
         self.corner_samples=[]
@@ -97,7 +100,12 @@ class FaceFilter:
         packet.setdefault('mouthShift',0.)
         if not packet.get('faceTracked'):
             self.head.reset(); self.expression.reset();self.contour.reset()
+            self.opening.missing()
             return packet
+        closed=False
+        if 'mouthOpeningRatio' in packet:
+            opening,closed=self.opening.update(packet['mouthOpeningRatio'],now)
+            if opening is not None:packet['mouth']=opening
         for flag,gate,keys in [('mouthContourTracked',self.contour,('mouthLeftCorner','mouthRightCorner','mouthBow','mouthShift'))]:
             if packet.get(flag):
                 if self.corner_neutral is None and packet.get('mouth',1)<.3:
@@ -131,4 +139,9 @@ class FaceFilter:
                 packet['faceTracked']=False
                 continue
             packet.update(zip(keys,map(float,values)))
+        if closed and self.expression.accepted is not None:
+            # Do not leave a small positive opening stuck inside the gate's
+            # deadband, or replay pre-closure averages on the next observation.
+            self.expression.settle_component(0,0.)
+            packet['mouth']=0.
         return packet

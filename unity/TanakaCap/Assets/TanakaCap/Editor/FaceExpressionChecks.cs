@@ -5,6 +5,7 @@ namespace TanakaCap.Editor {
   public static void Run(){
    CheckMouthTiming();
    CheckEyelidTiming();
+   CheckClosedMouthVowels();
    var root=new GameObject("ExpressionFixture");var renderer=root.AddComponent<SkinnedMeshRenderer>();var mesh=new Mesh();
    try {
     mesh.vertices=new[]{Vector3.zero,Vector3.right,Vector3.up};mesh.triangles=new[]{0,1,2};
@@ -114,6 +115,27 @@ namespace TanakaCap.Editor {
    }finally{UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(mesh);}
   }
   static void Require(bool condition,string reason){if(!condition)throw new Exception(reason);}
+  static void CheckClosedMouthVowels(){
+   var root=new GameObject("ClosedMouthFixture");var renderer=root.AddComponent<SkinnedMeshRenderer>();var mesh=new Mesh();
+   try{
+    mesh.vertices=new[]{Vector3.zero,Vector3.right,Vector3.up};mesh.triangles=new[]{0,1,2};
+    foreach(string key in new[]{"あ","い","お","う","mouthPucker"})
+     mesh.AddBlendShapeFrame(key,100,new[]{Vector3.up*.01f,Vector3.zero,Vector3.zero},null,null);
+    renderer.sharedMesh=mesh;
+    foreach(bool automatic in new[]{false,true}){
+     var expressions=new FaceExpressions(root.transform,new[]{renderer},null,automatic);
+     expressions.Begin();expressions.ApplyMouth(0,.8f,1,0,0,0,0,0);expressions.Commit();
+     foreach(string key in new[]{"あ","い","お","う"})
+      Require(renderer.GetBlendShapeWeight(mesh.GetBlendShapeIndex(key))==0,"Closed lips must not activate opening vowel "+key);
+     Require(renderer.GetBlendShapeWeight(mesh.GetBlendShapeIndex("mouthPucker"))==100,"Dedicated closed-lip pucker must remain available");
+     expressions.Begin();expressions.ApplyMouth(.5f,0,1,0,0,0,0,0);expressions.Commit();
+     Require(Mathf.Abs(renderer.GetBlendShapeWeight(mesh.GetBlendShapeIndex("う"))-35)<.001f,"Open u must retain its authored contribution");
+     expressions.Begin();expressions.ApplyMouth(.02f,0,1,0,0,0,0,0);expressions.Commit();
+     Require(renderer.GetBlendShapeWeight(mesh.GetBlendShapeIndex("う"))<=2.001f,"Small opening must bound u instead of becoming a large vowel");
+    }
+    Debug.Log("TANAKACAP_CLOSED_MOUTH_VOWELS_OK existing/auto closed/open/pucker");
+   }finally{UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(mesh);}
+  }
   static void CheckMouthTiming(){
    Require(AvatarDriver.MouthFollowAmount(0)==0&&AvatarDriver.MouthFollowAmount(-1)==0,"Mouth follow must not advance without time");
    foreach(int fps in new[]{30,60,120}){

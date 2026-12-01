@@ -223,9 +223,9 @@ Player SettingsのColor SpaceはLinearを維持する。BuildRelease/BuildPlayer
 
 現在のデスクトップtanakacap-test.batは `run-ui.ps1 -AutoCustom -RecordedTest`。標準のローカル検証アバター `builds/player/avatars/haolan.tcap` はデスクトップのユーザー提供最新版avatar.tcapのコピー。エージェント生成版は削除済み。以前の検証ファイルは `results/hand-collision/previous-test-avatar.tcap` に保存している。全検証素材は公開対象外。
 
-### 腕・画像内位置の開発中検証
+### 腕・実写相対位置モードの開発中検証
 
-現在のローカル録画選択はHANDOFFとui-settings.jsonで確認する。builds/player と builds/release-player は開発中の修正を含む検証版で、公開済みZIPと区別する。画像内位置は「実験」タブの「映像内の位置に追従」で切り替える（既定OFF）。PythonとPlayerを同時更新する。
+現在のローカル録画選択はHANDOFFとui-settings.jsonで確認する。builds/player と builds/release-player は開発中の修正を含む検証版で、公開済みZIPと区別する。「実写相対位置モード」は「実験」タブの同名項目で切り替える（既定OFF）。内部設定名は`image_position`、Player引数は`--follow-image-position`を維持する。PythonとPlayerを同時更新する。
 
 tools/diagnostics/record_arm_release_baseline.py は指定録画の1200観測を保存し、tools/diagnostics/reprocess_arm_release.py は同一観測・30fpsの旧5dcce24/現行奥行き方式を再計算する。現状この2スクリプトはHANDOFFの指定録画用。実写を表示しない。Playerの --render-replay <jsonl> --video-output <新規mp4> --ffmpeg <exe> でアバター動画を出力する。位置追従・ねじり分担の実骨検査は --snapshot <png> --motion-check で実行し、ログの TANAKACAP_IMAGE_POSITION_CHECK_OK と TANAKACAP_TWIST_DISTRIBUTION_CHECK_OK を確認する。数値の成功だけで録画の見た目を合格扱いしない。
 
