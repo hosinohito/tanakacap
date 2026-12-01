@@ -132,6 +132,12 @@ New-Item -ItemType Directory -Force results | Out-Null
 
 UIでアバターと入力を選んで「保存して開始」を押す。録画での試験には録画入力を選ぶ。カメラ番号を開発PCの値に固定しない。現在の検証アバター・録画・ランチャーは[HANDOFF](../HANDOFF.md)を確認する。過去の比較用batがすべて存在するとは限らない。
 
+表示用カメラは右ドラッグでyaw/pitch、Shift＋右ドラッグで構図上下、右ボタンを押しながらWASD/QEで移動、Alt＋ホイールでrollを操作する。ホイール距離・Ctrl＋ホイールFOV・左ドラッグ窓移動・Escパネルは従来どおり。構図の「正面リセット」は位置・回転・距離・FOVをまとめて起動既定へ戻し、そのアバターの保存済み構図を削除する。操作停止0.5秒後に自動保存し、フォーカス離脱・通常終了時も未保存分を反映する。「保存」は即時保存で、自由移動・回転も含める。次回起動は同じアバターパスに対応する保存値を自動復元する。
+
+実写位置の基準は`CaptureCameraReference`。構図設定の読込前のカメラTransform/FOVと起動時出力aspectから作り、表示カメラとは独立させる。実カメラの内部パラメーターを測定する校正ではない。顔サイズ由来の奥行き、映像内XY、欠測時の目線復帰はこの基準を使う。
+
+FPS操作中はカーソルをロックし、右ボタンを離す／Esc／フォーカス離脱／終了で解除する。構図の保存先はUnityのpersistentDataPath配下の`framing-<アバターフルパスのSHA256>.json`（Windowsでは通常`%USERPROFILE%/AppData/LocalLow/tanakacap/TanakaCap/`）。アバターのファイルパスを変えた場合は別の構図として扱う。
+
 | ファイル | 役割 |
 | --- | --- |
 | `ui-settings.json` | 個人の実行設定。Git管理外 |
@@ -219,10 +225,16 @@ Player SettingsのColor SpaceはLinearを維持する。BuildRelease/BuildPlayer
 
 ### 腕・画像内位置の開発中検証
 
-現在のローカル録画選択は results/comparison-takes/20260911T235327-031115Z/camera.avi。builds/player と builds/release-player は腕の修正候補を含む検証版で、公開用完成版ではない。画像内位置は「実験」タブの「映像内の位置に追従」で切り替える（既定OFF）。PythonとPlayerを同時更新する。
+現在のローカル録画選択はHANDOFFとui-settings.jsonで確認する。builds/player と builds/release-player は開発中の修正を含む検証版で、公開済みZIPと区別する。画像内位置は「実験」タブの「映像内の位置に追従」で切り替える（既定OFF）。PythonとPlayerを同時更新する。
 
 tools/diagnostics/record_arm_release_baseline.py は指定録画の1200観測を保存し、tools/diagnostics/reprocess_arm_release.py は同一観測・30fpsの旧5dcce24/現行奥行き方式を再計算する。現状この2スクリプトはHANDOFFの指定録画用。実写を表示しない。Playerの --render-replay <jsonl> --video-output <新規mp4> --ffmpeg <exe> でアバター動画を出力する。位置追従・ねじり分担の実骨検査は --snapshot <png> --motion-check で実行し、ログの TANAKACAP_IMAGE_POSITION_CHECK_OK と TANAKACAP_TWIST_DISTRIBUTION_CHECK_OK を確認する。数値の成功だけで録画の見た目を合格扱いしない。
 
+
+### 口・表示カメラの検証
+
+`tools/diagnostics/audit_mouth_follow.py <保存packetのjsonl> --output <結果json>`はフィルター後の口目標と描画補間の数値差を比較する。実写の正解や撮影・推論の遅延は測定しない。`tools/smoke_unity.py --motion-check --avatar <tcap> --output <新規png>`は実Playerで口8チャネルと頭追従の独立性、表示カメラを動かしたときの位置・顔距離・欠測目線の不変性も検査する。
+
+Playerに`--framing-check <未存在の専用json>`を渡すと、通常のアバター別構図ファイルを触らず、移動／回転／保存／復元／正面リセット／入力条件を検査する。自動終了させる場合は`--demo --snapshot <新規png>`を併用する。ログの`TANAKACAP_FRAMING_CHECK_OK`を確認する。これは合成入力の検査で、実際のマウス・キー操作感の確認とは区別する。
 
 ### 揺れ物の診断
 

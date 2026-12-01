@@ -3,6 +3,7 @@ using UnityEngine;
 namespace TanakaCap.Editor {
  public static class FaceExpressionChecks {
   public static void Run(){
+   CheckMouthTiming();
    var root=new GameObject("ExpressionFixture");var renderer=root.AddComponent<SkinnedMeshRenderer>();var mesh=new Mesh();
    try {
     mesh.vertices=new[]{Vector3.zero,Vector3.right,Vector3.up};mesh.triangles=new[]{0,1,2};
@@ -112,5 +113,17 @@ namespace TanakaCap.Editor {
    }finally{UnityEngine.Object.DestroyImmediate(root);UnityEngine.Object.DestroyImmediate(mesh);}
   }
   static void Require(bool condition,string reason){if(!condition)throw new Exception(reason);}
+  static void CheckMouthTiming(){
+   Require(AvatarDriver.MouthFollowAmount(0)==0&&AvatarDriver.MouthFollowAmount(-1)==0,"Mouth follow must not advance without time");
+   foreach(int fps in new[]{30,60,120}){
+    float open=0;
+    for(int i=0;i<fps/10;i++)open=Mathf.Lerp(open,1,AvatarDriver.MouthFollowAmount(1f/fps));
+    Require(Mathf.Abs(open-(1-Mathf.Exp(-4.5f)))<.00001f,"Mouth response must be independent of render fps");
+    Require(open>.98f&&open<=1,"Opening must reach target promptly without overshoot");
+    for(int i=0;i<fps/10;i++)open=Mathf.Lerp(open,0,AvatarDriver.MouthFollowAmount(1f/fps));
+    Require(open<.012f&&open>=0,"Closing must have the same prompt response");
+   }
+   Debug.Log("TANAKACAP_MOUTH_TIMING_OK independent=45/s fps=30,60,120");
+  }
  }
 }

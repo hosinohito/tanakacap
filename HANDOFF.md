@@ -1,6 +1,6 @@
 # 現在の引き継ぎ
 
-更新：2026-11-11。会話履歴なしで再開するための現在状態。過去の完了報告はここへ積み重ねない。
+更新：2026-12-01。会話履歴なしで再開するための現在状態。過去の完了報告はここへ積み重ねない。
 
 ## 再開の順序
 
@@ -12,8 +12,10 @@
 
 ## 現在の作業・公開状態
 
+- **現在の変更**：口の8チャネルの補間を頭角度の追従速度から分離し45/sへ統一。表示カメラから独立した実写相当基準、右ボタン保持でFPS視点／WASD移動、ロール、全構図を戻す正面リセット、自動保存と次回復元を実装済み。右ドラッグ割当変更・リセット統合・自動復元はユーザー確認済み。Python350テスト、Unityビルド検査、実Playerの口独立性・画像位置／顔距離／欠測目線の基準不変、構図保存／復元／リセット／入力条件、保存録画900観測の通常経路を検証。実際のマウス／キー操作感と口の見た目はユーザー確認待ち。要件は[SPEC](docs/SPEC.md#口の追従と独立カメラ操作)、操作は[user_guide](docs/user_guide.txt)、結果はPROGRESS末尾。公開／ZIP作成は未指示。
+
 - **[v0.1.6を正式公開済み](https://github.com/hosinohito/tanakacap/releases/tag/v0.1.6)**。ユーザーが比較後に公開を承認。原本再ビルド・Python350テスト・揺れ物/接触の人工検査・実Player検査・混入監査を実施。配布物は `builds/releases/0.1.6-final/release-report.json` 記載のpart01/part02だけ。GitHub上のサイズ・SHA256・承認済み本文を照合済み。公開タグのコミットはd6fa30f。旧0.1.6/途中候補はユーザー指示で削除済み。oversize-local-only.zipは非公開。監査はresults/public-data-audit-0.1.6-final.json、0件。
-- **現在の検証環境**：builds/playerとbuilds/release-playerは修正版。ユーザー提供tcapの原本は不変。デスクトップtanakacap-test.batは9/11録画＋最新版ユーザーアバター。揺れ物比較は `results/secondary-audit/comparison.mp4`（左旧/右新）、`verified.mp4`（新のみ）。方式はSECONDARY_MOTION、検証値・失敗試案はPROGRESS末尾。本家との完全一致・他アバターでの品質は未確認。
+- **現在の検証環境**：builds/playerとbuilds/release-playerは口／カメラ操作の修正版。ユーザー提供tcapの原本は不変。デスクトップtanakacap-test.batは保存録画＋最新版ユーザーアバターを起動する。現在ui-settings.jsonが選択している録画は9/21（20260921T044937-004325Z）で、ユーザー設定を保持した。今回の自動統合検査には9/11録画を使用。最新ログは `results/mouth-camera-20261201/`、ビルドは `results/mouth-camera-build-final-20261201.log`。揺れ物比較は `results/secondary-audit/comparison.mp4`（左旧/右新）、`verified.mp4`（新のみ）。本家との完全一致・他アバターでの品質は未確認。
 
 - **0.1.6の内容**：色・標準手接触、腕の横伸展・肘ねじれの改善、画像内XY位置追従（既定OFF）、揺れ物安定化。リリースノート `release/RELEASE_NOTES_0.1.6.md` は承認済み。旧候補を再利用せず新しい配布物を使用する。指定録画は `results/comparison-takes/20260911T235327-031115Z/camera.avi`。
 

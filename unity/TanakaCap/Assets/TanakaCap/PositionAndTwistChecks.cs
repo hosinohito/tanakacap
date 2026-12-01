@@ -7,14 +7,25 @@ namespace TanakaCap
     {
         void CheckImagePosition()
         {
-            var camera=Camera.main;var savedRoot=transform.position;
+            var camera=captureCamera;var preview=Camera.main;var savedRoot=transform.position;
+            var previewPosition=preview.transform.position;var previewRotation=preview.transform.rotation;
+            float previewFov=preview.fieldOfView,previewAspect=preview.aspect;
             bool enabled=followImagePosition,established=imagePositionEstablished;
             var savedImage=imagePosition;
             try
             {
+                foreach(bool changeView in new[]{false,true})
                 foreach(float fps in new[]{30f,60f,120f})
                 foreach(float depthOffset in new[]{-.2f,0,.2f})
                 {
+                    preview.transform.SetPositionAndRotation(previewPosition,previewRotation);preview.fieldOfView=previewFov;preview.aspect=previewAspect;
+                    var gaze=CameraGazeTarget();
+                    if(changeView)
+                    {
+                        preview.transform.SetPositionAndRotation(previewPosition+new Vector3(.8f,.4f,-.6f),Quaternion.Euler(23,61,37)*previewRotation);
+                        preview.fieldOfView=75;preview.aspect=1;
+                        if(Vector2.Distance(gaze,CameraGazeTarget())>1e-5f)throw new Exception("Preview camera changed capture gaze target");
+                    }
                     transform.position=savedRoot+camera.transform.forward*depthOffset;
                     imagePositionEstablished=false;followImagePosition=true;
                     float depth=camera.WorldToViewportPoint(head.position).z;
@@ -32,7 +43,11 @@ namespace TanakaCap
                 }
                 Debug.Log("TANAKACAP_IMAGE_POSITION_CHECK_OK");
             }
-            finally{transform.position=savedRoot;followImagePosition=enabled;imagePositionEstablished=established;imagePosition=savedImage;}
+            finally
+            {
+                preview.transform.SetPositionAndRotation(previewPosition,previewRotation);preview.fieldOfView=previewFov;preview.aspect=previewAspect;
+                transform.position=savedRoot;followImagePosition=enabled;imagePositionEstablished=established;imagePosition=savedImage;
+            }
         }
 
         void CheckDistributedTwist()

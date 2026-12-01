@@ -2815,3 +2815,19 @@ builds/release-playerは試行版へ再ビルド済み（unity-build-checked.log
 ## 2026-11-11：v0.1.6正式公開
 
 ユーザーがGitHubトークンを非表示入力で再保存し認証成功。全履歴/ZIPの検査済みソースd6fa30fをmainへfast-forward push。リリース下書きへpart01/part02だけをアップロードし、GitHub APIのsizeとsha256 digestをrelease-report.jsonと、本文を承認済みRELEASE_NOTES_0.1.6.mdと照合して一致。draft=false・prerelease=false・latestとして正式公開。公開URL：https://github.com/hosinohito/tanakacap/releases/tag/v0.1.6 。旧0.1.6はリモートに存在せず、ローカル旧候補は削除済み。配布物にユーザーtcap・実写・個人設定は含まない。認証値はログやGitへ保存していない（既存Git除外のDPAPI暗号化ファイルのみ）。
+
+## 2026-12-01：口の追従と独立カメラ操作を正式タスク化
+
+候補収集後、ユーザーが文書化と複数コワーカーでの実装を指示。口の既存処理調査と最適化、現実カメラ相当基準からのアバター相対位置と表示カメラの分離、表示カメラの自由操作・正面リセットを対象とする。既存操作と競合する場合はユーザー相談を先行させる。文書／統合担当が共有文書とビルドを管理し、原本・実写を保持して保存録画と人工入力で検証する。公開・ZIP作成は今回未指示。
+
+## 2026-12-01：口の追従改善と独立カメラの実装・検証
+
+口の開口・幅・丸さから送受信・表示まで調査し、Unityの口8チャネルが頭角度の誤差に基づくfaceTを共有していたため、頭が静止すると口も6/sの遅い追従になる結合を確認。口のみ1-exp(-45*dt)へ分離した。入力側の4フレーム法・中立校正・感度・口角gamma/開口時笑顔抑制・欠測保持は維持。基本開口/幅と口角の正面化方法の差、auto-customのgamma2/笑顔抑制.9は調査事項として把握したが、根拠なく変更しなかった。
+
+保存済み9/11録画のフィルター後目標1200観測を60fpsで数値再生。静止頭を仮定した旧6/sに対し、新45/sは開口の目標差平均.0528→.01235、最適時間ずれ66.7→16.7ms。ステップ90%到達の理論値383.76→51.17ms。撮影・推論・入力フィルターの遅延や実写の正解との誤差ではない。診断はtools/diagnostics/audit_mouth_follow.py、結果results/mouth-follow-audit/recorded-targets.json。
+
+CaptureCameraReferenceを独立基準点として、画像内XY・顔サイズ由来の距離・欠測時目線を表示カメラから分離。基準は保存構図の読込前に作り、実カメラ内部パラメーターを校正したものではない。ユーザー確認により右ドラッグは視点回転へ変更、Shift併用で構図上下、右保持WASD/QEで自由移動、Alt＋ホイールでrollを追加。画面端で止まらないよう右保持中カーソルロック、右release/Esc/フォーカス離脱/終了で解除。左窓ドラッグは右保持中に割り込まない。リセット分離案は撤回し「正面リセット」1ボタンで位置・向き・距離・FOVを初期化。構図は0.5秒debounceの自動保存、フォーカス離脱/終了flush、次回起動自動復元。旧保存JSONのheight/zoom/fovも保持する。
+
+Python350テスト成功。Unity BuildReleaseの口応答30/60/120fps・既存表情/色/揺れ物/接触などの検査とビルド成功。実Playerのmotion-checkで口8チャネル×頭静止/回転×固定/可変追従の独立性、表示カメラ移動/回転/FOV/aspect変更後も画像XY・顔距離・欠測目線不変を確認。専用framing-checkで右buttonの入力gate・保存/同じLoad経路での復元・起動時上書きなし・リセット後再起動相当・フォーカス解除を検査し成功。実際のマウス/キー操作感は未確認。results/mouth-camera-20261201/{motion.log,framing.log}。最終ビルドresults/mouth-camera-build-final-20261201.log。通常sandboxでUnityログ作成前に終了したため、承認済み通常Windows環境でビルドした。
+
+保存9/11録画900観測を通常Session経路で処理し、推論完了・受信・描画を確認（recorded-session.json）。実カメラ取得・実写表示なし。口の見た目/撮影からの総遅延/実カメラとの厳密な位置一致はユーザー品質確認待ち。builds/release-playerをbuilds/playerへ反映し、ユーザーtcapのSHA256 0ADC289B5B2B1C871573FEF108C6AAC0EB8310F82ED7F95D34D52872C67D2C44不変を確認。tools/update-desktop-launcher.ps1でtanakacap-test.bat更新。ローカルUIの既存録画選択は9/21であり上書きしない。ZIP作成・公開・pushなし。

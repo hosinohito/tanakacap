@@ -101,17 +101,13 @@ namespace TanakaCap
         bool followImagePosition,imagePositionEstablished;
         Vector3 imagePosition;
         Vector3 rootRestPosition,depthDirection;
+        CaptureCameraReference captureCamera;
         float initialFaceDepth,faceDistanceRatio=1;
         bool seatedDistance=true,distanceEstablished,seatedLeanLimited;
         float seatedLeanDegrees;
         Vector3 seatedHeadOffset,lastTorso;
         bool framedDistance=true;
         float initialHeadCameraY;
-        public void CameraFramingChanged(Vector3 cameraDelta){
-            if(!Camera.main)return;
-            initialHeadCameraY-=Vector3.Dot(cameraDelta,Camera.main.transform.up);
-            initialFaceDepth-=Vector3.Dot(cameraDelta,depthDirection);
-        }
         float mouth, mouthWidth,mouthRound,mouthSmile,blinkLeft, blinkRight;
         float mouthLeftCorner,mouthRightCorner,mouthBow,mouthShift;
         public float MouthCornerEmphasis { get; set; } = 0;
@@ -141,6 +137,12 @@ namespace TanakaCap
             float weight=Mathf.SmoothStep(0,1,Mathf.Clamp01(errorDegrees/12f));
             float rate=adaptive?Mathf.Lerp(6f,45f,weight):45f;
             return 1-Mathf.Exp(-Mathf.Max(0,dt)*rate);
+        }
+        public static float MouthFollowAmount(float dt)
+        {
+            // Input already has observation averaging/direction confirmation.
+            // Mouth timing must not slow down when the head stops moving.
+            return 1-Mathf.Exp(-Mathf.Max(0,dt)*45f);
         }
         readonly HashSet<Mesh> expressionClones=new HashSet<Mesh>();
         Mesh ExpressionClone(SkinnedMeshRenderer renderer) {
@@ -271,7 +273,8 @@ namespace TanakaCap
             Application.targetFrameRate = renderFps;
             head = animator.GetBoneTransform(HumanBodyBones.Head);
             rootRestPosition=transform.position;
-            var outputCamera=Camera.main;
+            var outputCamera=CaptureCameraReference.GetOrCreate(Camera.main);
+            captureCamera=outputCamera;
             if(outputCamera)
             {
                 depthDirection=outputCamera.transform.forward;
@@ -511,17 +514,18 @@ namespace TanakaCap
             DriveArmsWithLoss(p,live || demo);
             DistributeArmTwist(left);DistributeArmTwist(right);
             TraceHands(live || demo);
-            if(PartActive("mouth",p.faceTracked)) mouth = Mathf.Lerp(mouth,Mathf.Clamp01(p.mouth),faceT);
-            if(PartActive("mouth",p.faceTracked)) mouthWidth = Mathf.Lerp(mouthWidth,Mathf.Clamp(p.mouthWidth,-1,1),faceT);
-            if(PartActive("mouth",p.faceTracked)) mouthRound = Mathf.Lerp(mouthRound,Mathf.Clamp01(p.mouthRound),faceT);
-            if(PartActive("mouth",p.faceTracked)) mouthSmile = Mathf.Lerp(mouthSmile,Mathf.Clamp01(p.mouthSmile),faceT);
+            float mouthT=MouthFollowAmount(FrameDelta);
+            if(PartActive("mouth",p.faceTracked)) mouth = Mathf.Lerp(mouth,Mathf.Clamp01(p.mouth),mouthT);
+            if(PartActive("mouth",p.faceTracked)) mouthWidth = Mathf.Lerp(mouthWidth,Mathf.Clamp(p.mouthWidth,-1,1),mouthT);
+            if(PartActive("mouth",p.faceTracked)) mouthRound = Mathf.Lerp(mouthRound,Mathf.Clamp01(p.mouthRound),mouthT);
+            if(PartActive("mouth",p.faceTracked)) mouthSmile = Mathf.Lerp(mouthSmile,Mathf.Clamp01(p.mouthSmile),mouthT);
             if(PartActive("mouth",p.faceTracked) && p.mouthContourTracked)
             {
                 detailedMouth=true;
-                mouthLeftCorner=Mathf.Lerp(mouthLeftCorner,Mathf.Clamp(p.mouthLeftCorner,-1,1),faceT);
-                mouthRightCorner=Mathf.Lerp(mouthRightCorner,Mathf.Clamp(p.mouthRightCorner,-1,1),faceT);
-                mouthBow=Mathf.Lerp(mouthBow,Mathf.Clamp01(p.mouthBow),faceT);
-                mouthShift=Mathf.Lerp(mouthShift,Mathf.Clamp(p.mouthShift,-1,1),faceT);
+                mouthLeftCorner=Mathf.Lerp(mouthLeftCorner,Mathf.Clamp(p.mouthLeftCorner,-1,1),mouthT);
+                mouthRightCorner=Mathf.Lerp(mouthRightCorner,Mathf.Clamp(p.mouthRightCorner,-1,1),mouthT);
+                mouthBow=Mathf.Lerp(mouthBow,Mathf.Clamp01(p.mouthBow),mouthT);
+                mouthShift=Mathf.Lerp(mouthShift,Mathf.Clamp(p.mouthShift,-1,1),mouthT);
             }
             if(PartActive("eyelids",p.faceTracked)) blinkLeft = Mathf.Lerp(blinkLeft,Mathf.Clamp01(p.leftBlink),faceT);
             if(PartActive("brows",p.faceTracked && p.browTracked)){
@@ -582,8 +586,8 @@ namespace TanakaCap
 
         void ApplyFaceFraming(TrackingPacket packet,bool live)
         {
-            if(!framedDistance || !faceDistanceEnabled || !distanceEstablished || !live || !packet.faceDistanceTracked || !Camera.main)return;
-            var camera=Camera.main.transform;
+            if(!framedDistance || !faceDistanceEnabled || !distanceEstablished || !live || !packet.faceDistanceTracked || !captureCamera)return;
+            var camera=captureCamera.transform;
             float wantedDepth=initialFaceDepth*Mathf.Clamp(faceDistanceRatio,.5f,2f);
             float actualDepth=Vector3.Dot(head.position-camera.position,depthDirection);
             transform.position+=depthDirection*(wantedDepth-actualDepth);
@@ -593,8 +597,8 @@ namespace TanakaCap
 
         void ApplyImagePosition(TrackingPacket packet,bool live,float dt)
         {
-            if(!followImagePosition || !Camera.main)return;
-            var camera=Camera.main;
+            if(!followImagePosition || !captureCamera)return;
+            var camera=captureCamera;
             var currentPosition=camera.WorldToViewportPoint(head.position);
             if(currentPosition.z<=0)return;
             if(live && packet.faceImagePositionTracked)
@@ -695,13 +699,13 @@ namespace TanakaCap
             faceDistanceEnabled=true;seatedDistance=true;framedDistance=true;probeDelta=1f/60;
             current=new TrackingPacket{tracked=true,faceTracked=true,body3d=true,torsoTracked=true,faceDistanceTracked=true,faceDistanceRatio=1};
             for(int i=0;i<120;i++){lastReceived=Time.unscaledTime;LateUpdate();}
-            float baseY=Camera.main.WorldToViewportPoint(head.position).y;
+            float baseY=captureCamera.WorldToViewportPoint(head.position).y;
             foreach(float target in new[]{.8f,.55f,1.25f})
             {
                 current.faceDistanceRatio=target;
                 for(int i=0;i<120;i++){lastReceived=Time.unscaledTime;LateUpdate();}
-                float y=Camera.main.WorldToViewportPoint(head.position).y;
-                float depth=Vector3.Dot(head.position-Camera.main.transform.position,depthDirection);
+                float y=captureCamera.WorldToViewportPoint(head.position).y;
+                float depth=Vector3.Dot(head.position-captureCamera.transform.position,depthDirection);
                 if(Mathf.Abs(y-baseY)>.001f || Mathf.Abs(depth/initialFaceDepth-target)>.002f || Mathf.Abs(seatedLeanDegrees)>35.01f)
                     throw new Exception("Framed approach failed stable face height/depth/modest lean");
                 var held=transform.position;var pos=head.position;
@@ -755,10 +759,10 @@ namespace TanakaCap
 
         Vector2 CameraGazeTarget()
         {
-            if(!Camera.main || !head)return Vector2.zero;
+            if(!captureCamera || !head)return Vector2.zero;
             var frame=head.rotation*Quaternion.Inverse(headRootRest);
             var center=head.TransformPoint(faceCenterLocal);
-            var local=Quaternion.Inverse(frame)*(Camera.main.transform.position-center).normalized;
+            var local=Quaternion.Inverse(frame)*(captureCamera.transform.position-center).normalized;
             return new Vector2(Mathf.Clamp(Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg,-20,20),
                 Mathf.Clamp(-Mathf.Atan2(local.y,Mathf.Sqrt(local.x*local.x+local.z*local.z))*Mathf.Rad2Deg,-12,12));
         }
@@ -920,12 +924,12 @@ namespace TanakaCap
             var savedHead=head.rotation;
             foreach(float yaw in new[]{-10f,10f})
             {
-                head.rotation=Quaternion.LookRotation(Camera.main.transform.position-head.position,Vector3.up)*Quaternion.Euler(0,yaw,0)*headRootRest;
+                head.rotation=Quaternion.LookRotation(captureCamera.transform.position-head.position,Vector3.up)*Quaternion.Euler(0,yaw,0)*headRootRest;
                 for(int i=0;i<240;i++)DriveGaze(null,false,1f/60);
                 var frame=head.rotation*Quaternion.Inverse(headRootRest);
                 float x=gazeAngles.x*Mathf.Deg2Rad,y=gazeAngles.y*Mathf.Deg2Rad;
                 var direction=frame*new Vector3(Mathf.Sin(x)*Mathf.Cos(y),-Mathf.Sin(y),Mathf.Cos(x)*Mathf.Cos(y));
-                var wanted=(Camera.main.transform.position-head.TransformPoint(faceCenterLocal)).normalized;
+                var wanted=(captureCamera.transform.position-head.TransformPoint(faceCenterLocal)).normalized;
                 if(Vector3.Angle(direction,wanted)>.1f)throw new Exception("Lost gaze is not aimed at camera after head turn");
             }
             head.rotation=savedHead;
@@ -1460,6 +1464,7 @@ namespace TanakaCap
 
         void CheckMotionPaths(string path)
         {
+            CheckMouthHeadIndependence();
             if(!(HeadFollowAmount(1,1f/60,true)<HeadFollowAmount(6,1f/60,true)) ||
                Mathf.Abs(HeadFollowAmount(12,1f/60,true)-HeadFollowAmount(12,1f/60,false))>1e-6f ||
                HeadFollowAmount(1,0,true)!=0)

@@ -46,7 +46,7 @@ namespace TanakaCap {
    if(Time.unscaledTime>=nextCheck){nextCheck=Time.unscaledTime+.5f;ConfigureWindow();}
    if(handle==IntPtr.Zero)return;
    var framing=GetComponent<AvatarFraming>();
-   if(Input.GetMouseButtonDown(0)&&(!framing||!framing.OverControls())){ReleaseCapture();SendMessage(handle,0x00A1,new IntPtr(2),IntPtr.Zero);}
+   if(Input.GetMouseButtonDown(0)&&!Input.GetMouseButton(1)&&(!framing||(!framing.IsNavigating&&!framing.OverControls()))){ReleaseCapture();SendMessage(handle,0x00A1,new IntPtr(2),IntPtr.Zero);}
   }
  }
 }
