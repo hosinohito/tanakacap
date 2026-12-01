@@ -144,6 +144,12 @@ namespace TanakaCap
             // Mouth timing must not slow down when the head stops moving.
             return 1-Mathf.Exp(-Mathf.Max(0,dt)*45f);
         }
+        public static float EyelidFollowAmount(float dt)
+        {
+            // Preserve fast facial response independently of head movement.
+            // Input filtering and left/right closure targets stay unchanged.
+            return 1-Mathf.Exp(-Mathf.Max(0,dt)*45f);
+        }
         readonly HashSet<Mesh> expressionClones=new HashSet<Mesh>();
         Mesh ExpressionClone(SkinnedMeshRenderer renderer) {
             if(expressionClones.Contains(renderer.sharedMesh))return renderer.sharedMesh;
@@ -527,7 +533,8 @@ namespace TanakaCap
                 mouthBow=Mathf.Lerp(mouthBow,Mathf.Clamp01(p.mouthBow),mouthT);
                 mouthShift=Mathf.Lerp(mouthShift,Mathf.Clamp(p.mouthShift,-1,1),mouthT);
             }
-            if(PartActive("eyelids",p.faceTracked)) blinkLeft = Mathf.Lerp(blinkLeft,Mathf.Clamp01(p.leftBlink),faceT);
+            float eyelidT=EyelidFollowAmount(FrameDelta);
+            if(PartActive("eyelids",p.faceTracked)) blinkLeft = Mathf.Lerp(blinkLeft,Mathf.Clamp01(p.leftBlink),eyelidT);
             if(PartActive("brows",p.faceTracked && p.browTracked)){
                 browLeftInner=FollowBrow(browLeftInner,p.browLeftInner,FrameDelta,adaptiveBrowFollow);
                 browLeftOuter=FollowBrow(browLeftOuter,p.browLeftOuter,FrameDelta,adaptiveBrowFollow);
@@ -535,7 +542,7 @@ namespace TanakaCap
                 browRightOuter=FollowBrow(browRightOuter,p.browRightOuter,FrameDelta,adaptiveBrowFollow);
             }
             expressions.ApplyBrows(exaggeration.BrowValue(browLeftInner),exaggeration.BrowValue(browLeftOuter),exaggeration.BrowValue(browRightInner),exaggeration.BrowValue(browRightOuter));
-            if(PartActive("eyelids",p.faceTracked)) blinkRight = Mathf.Lerp(blinkRight,Mathf.Clamp01(p.rightBlink),faceT);
+            if(PartActive("eyelids",p.faceTracked)) blinkRight = Mathf.Lerp(blinkRight,Mathf.Clamp01(p.rightBlink),eyelidT);
             expressions.CornerGamma=MouthCornerGamma;expressions.OpenSmileSuppression=MouthOpenSmileSuppression;
             expressions.ApplyMouth(exaggeration.MouthValue(mouth),exaggeration.MouthValue(mouthWidth),exaggeration.MouthValue(mouthRound),exaggeration.MouthValue(detailedMouth?mouthLeftCorner:mouthSmile),
                 exaggeration.MouthValue(detailedMouth?mouthRightCorner:mouthSmile),exaggeration.MouthValue(mouthShift),exaggeration.MouthValue(mouthBow),Mathf.Max(MouthCornerEmphasis,exaggeration.Mouth));
@@ -1465,6 +1472,7 @@ namespace TanakaCap
         void CheckMotionPaths(string path)
         {
             CheckMouthHeadIndependence();
+            CheckEyelidHeadIndependence();
             if(!(HeadFollowAmount(1,1f/60,true)<HeadFollowAmount(6,1f/60,true)) ||
                Mathf.Abs(HeadFollowAmount(12,1f/60,true)-HeadFollowAmount(12,1f/60,false))>1e-6f ||
                HeadFollowAmount(1,0,true)!=0)

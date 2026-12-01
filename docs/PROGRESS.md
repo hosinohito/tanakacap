@@ -2833,3 +2833,13 @@ Python350テスト成功。Unity BuildReleaseの口応答30/60/120fps・既存�
 保存9/11録画900観測を通常Session経路で処理し、推論完了・受信・描画を確認（recorded-session.json）。実カメラ取得・実写表示なし。口の見た目/撮影からの総遅延/実カメラとの厳密な位置一致はユーザー品質確認待ち。builds/release-playerをbuilds/playerへ反映し、ユーザーtcapのSHA256 0ADC289B5B2B1C871573FEF108C6AAC0EB8310F82ED7F95D34D52872C67D2C44不変を確認。tools/update-desktop-launcher.ps1でtanakacap-test.bat更新。ローカルUIの既存録画選択は9/21であり上書きしない。ZIP作成・公開・pushなし。
 
 現状アバター動画をresults/mouth-camera-video-20261201/avatar.mp4へ作成。9/11保存1200観測（depth-fixed.jsonl）を最終Player＋正規ユーザーtcap/auto-customで再生し、1280×720/30fps/1201枚/40.033秒。頭は可変追従、画像位置は既定OFF、標準正面で保存構図は不使用。Player exit0/VIDEO_OKとFFmpeg全編復号成功、10秒の画像でピンク衣装・緑眼・眼鏡なしを確認。入力/Player/アバターSHAは同階層report.json。実写表示なし。現状動画1本で、新旧比較やカメラ操作デモではない。口の見た目の評価はユーザー待ち。
+
+## 2026-12-01：瞬きの頭追従分離
+
+ユーザーの追加指示「瞬きにも独立で動く実装を入れて」に基づき、左右blinkの描画補間を頭角度由来faceTから独立45/sへ変更。入力の4フレーム法・固定EAR閾値・個人校正・目線・欠測保持は変更しない。口閉口原因の調査は実装へ混ぜない。
+
+Unityの30/60/120fps・100ms閉開眼応答検査成功（TANAKACAP_EYELID_TIMING_OK）。新partialファイルの初回検出前の一時コンパイルエラーは再コンパイルで解消し、最終Playerビルド成功。実Playerの左右独立・頭静止/回転・固定/可変追従・30/60/120fps・閉開眼/欠測保持/復帰の検査成功（TANAKACAP_EYELID_HEAD_INDEPENDENCE_OK）。既存口/画像位置/腕などのmotion-checkも成功。Python全350件成功。ログresults/eyelid-build-20261201.log、results/eyelid-20261201/motion.log。最終DLL SHA256 E0B42019AEEC0DED75FA6A3B729BC6F3CFF07F1FC190475334516AB3CC9C3635。
+
+builds/playerとbuilds/release-playerへ反映、デスクトップ検証bat維持。最新ユーザー指定の9/23録画（20260923T064052-167149Z）を検証UIへ設定。以前の9/11動画は瞬き独立化前であり、最新Playerの動画と区別する。実カメラ使用・実写表示なし、実人物の閉眼品質は未確認。ZIP/push/releaseなし。
+
+自動承認レビューが古い「候補収集のみ」を根拠にコード・文書・入力選択を一時拒否。最新の実装指示原文を示して同じ必要範囲を再審査し承認後に反映した。拒否された追加監査全文の文書化は再開せず、今回の明示実装に必要な仕様・検証記録だけを更新した。

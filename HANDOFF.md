@@ -15,7 +15,7 @@
 - **現在の変更**：口の8チャネルの補間を頭角度の追従速度から分離し45/sへ統一。表示カメラから独立した実写相当基準、右ボタン保持でFPS視点／WASD移動、ロール、全構図を戻す正面リセット、自動保存と次回復元を実装済み。右ドラッグ割当変更・リセット統合・自動復元はユーザー確認済み。Python350テスト、Unityビルド検査、実Playerの口独立性・画像位置／顔距離／欠測目線の基準不変、構図保存／復元／リセット／入力条件、保存録画900観測の通常経路を検証。実際のマウス／キー操作感と口の見た目はユーザー確認待ち。要件は[SPEC](docs/SPEC.md#口の追従と独立カメラ操作)、操作は[user_guide](docs/user_guide.txt)、結果はPROGRESS末尾。公開／ZIP作成は未指示。
 
 - **[v0.1.6を正式公開済み](https://github.com/hosinohito/tanakacap/releases/tag/v0.1.6)**。ユーザーが比較後に公開を承認。原本再ビルド・Python350テスト・揺れ物/接触の人工検査・実Player検査・混入監査を実施。配布物は `builds/releases/0.1.6-final/release-report.json` 記載のpart01/part02だけ。GitHub上のサイズ・SHA256・承認済み本文を照合済み。公開タグのコミットはd6fa30f。旧0.1.6/途中候補はユーザー指示で削除済み。oversize-local-only.zipは非公開。監査はresults/public-data-audit-0.1.6-final.json、0件。
-- **現在の検証環境**：builds/playerとbuilds/release-playerは口／カメラ操作の修正版。ユーザー提供tcapの原本は不変。デスクトップtanakacap-test.batは保存録画＋最新版ユーザーアバターを起動する。現在ui-settings.jsonが選択している録画は9/21（20260921T044937-004325Z）で、ユーザー設定を保持した。今回の自動統合検査には9/11録画を使用。最新ログは `results/mouth-camera-20261201/`、ビルドは `results/mouth-camera-build-final-20261201.log`。揺れ物比較は `results/secondary-audit/comparison.mp4`（左旧/右新）、`verified.mp4`（新のみ）。本家との完全一致・他アバターでの品質は未確認。
+- **現在の検証環境**：builds/playerとbuilds/release-playerは口／カメラ操作に加えて瞬きの頭追従分離も反映済み。ユーザー提供tcapの原本は不変。デスクトップtanakacap-test.batは保存録画＋最新版ユーザーアバターを起動する。最新ユーザー指定に合わせui-settings.jsonの録画を9/23（20260923T064052-167149Z）へ変更。瞬きの最新ログは `results/eyelid-20261201/motion.log`、ビルドは `results/eyelid-build-20261201.log`。口／カメラの検査は `results/mouth-camera-20261201/`。揺れ物比較は `results/secondary-audit/comparison.mp4`（左旧/右新）、`verified.mp4`（新のみ）。本家との完全一致・他アバターでの品質は未確認。
 
 - **0.1.6の内容**：色・標準手接触、腕の横伸展・肘ねじれの改善、画像内XY位置追従（既定OFF）、揺れ物安定化。リリースノート `release/RELEASE_NOTES_0.1.6.md` は承認済み。旧候補を再利用せず新しい配布物を使用する。指定録画は `results/comparison-takes/20260911T235327-031115Z/camera.avi`。
 
@@ -53,7 +53,7 @@
 - **肘のねじれの見た目**：新方式の人工入力・録画比較は完了したが、改善の最終評価はユーザー待ち。通常±160度を維持し、制限を狭める／無制限にする変更を独断で採用しない。
 - **肩の過抑制**：前傾・接近時の抑制とともに胴体ひねりも小さくなった区間があり、見た目の確認が残る。
 - **指の振動、欠測・復帰**：人工入力と動作検証は済んでいるが、実人物の品質評価は未完了。最新の指試験に使った録画短区間には有効な指観測がなかった。
-- **瞼**：入力の閉眼値が小さく平滑化で減衰することを確認。検出失敗と断定していない。ユーザー指定で目の課題は保留。[監査](docs/EYELID_INPUT_AUDIT.md)。瞬きに伴う頭ピッチの話は対象外指定。
+- **瞼**：ユーザー追加指示で描画側の瞬きを頭角度から分離し、左右別に45/s追従を実装・人工／実Player検査済み。入力の閉眼値の小ささと平滑化による減衰は別の残件で、固定閾値・4フレーム法・目線の変更は未採用。[表情仕様](docs/EXPRESSION_PORTABILITY.md#瞬きの時間追従)、過去の[入力監査](docs/EYELID_INPUT_AUDIT.md)。実人物の見た目は未確認。瞬きに伴う頭ピッチの話は対象外指定。
 - **汎用性・長時間品質**：他アバター、別PC、他カメラ、通常OBSシーン、最新構成の長時間安定性・端から端の遅延は、個別の検証範囲を越えて合格扱いしない。[検証](docs/PHASE4_VALIDATION.md)。
 - **追加開発**：標準手・指コライダーの継承は実装・人工/録画検証済み（上記）。従来の揺れ物追加調整終了は今回の新規依頼以外に維持。音声口パクは将来課題。舌・デモ専用アバター経路は撤去済みで復活させない。手続き的なデモモーション入力は維持する。
 - 次の機能実装はユーザーの指示・見た目評価を受けてから選ぶ。フェーズ全体を完了扱いしない。[フェーズ文書](docs/IMPLEMENTATION_PHASES.md)内の古い未実装一覧は、現在の上記状態・機能仕様と照合する。
@@ -64,7 +64,7 @@
 
 | 用途 | 場所 |
 | --- | --- |
-| 口追従・独立カメラ実装後の現状動画 | `results/mouth-camera-video-20261201/avatar.mp4`。9/11保存1200観測、40.033秒・30fps・1201枚、正規ユーザーtcap/auto-custom。標準正面・画像位置追従OFF、保存構図は不使用。操作デモや新旧比較ではなく現状1本。全編復号済み、口の品質はユーザー確認待ち |
+| 口追従・独立カメラ実装後の旧動画 | `results/mouth-camera-video-20261201/avatar.mp4`。9/11保存1200観測、40.033秒・30fps・1201枚、正規ユーザーtcap/auto-custom。追加の瞬き独立化は含まない。標準正面・画像位置追従OFF、保存構図は不使用。操作デモや新旧比較ではなく現状1本。全編復号済み、口の品質はユーザー確認待ち |
 | 通常の検証アバター | `builds/player/avatars/haolan.tcap`。ユーザー提供の `C:/Users/LLMTEST/Desktop/avatar.tcap` と同一（SHA256 `0ADC289B5B2B1C871573FEF108C6AAC0EB8310F82ED7F95D34D52872C67D2C44`）。auto-customを適用。エージェントが独自に再書き出したアバターへ戻さない。廃止済みデモ専用キーは使わない |
 | 今回の症状のアバター | `builds/releases/0.1.3/TanakaCap/avatars/avatar.tcap`（改変済みHAOLAN）。人工入力の調査結果は`results/hand-sides-modified-20260923/`、配布版は`results/hand-sides-release-20260923/` |
 | 円周ヨー・ひとつ前の撮影の動画 | `results/avatar-videos/head-yaw-previous-full-20260924/after.mp4`。9/21撮影の全901フレーム約30秒。同階層`side-by-side.mp4`は左=旧ヨー＋固定、右=円周ヨー＋可変。入力は`results/head-yaw-previous-full-20260924/`。`previous-take`名の旧出力は40フレームの試行なので使わない |

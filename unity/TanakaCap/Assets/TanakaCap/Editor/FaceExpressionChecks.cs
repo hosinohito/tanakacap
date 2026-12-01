@@ -4,6 +4,7 @@ namespace TanakaCap.Editor {
  public static class FaceExpressionChecks {
   public static void Run(){
    CheckMouthTiming();
+   CheckEyelidTiming();
    var root=new GameObject("ExpressionFixture");var renderer=root.AddComponent<SkinnedMeshRenderer>();var mesh=new Mesh();
    try {
     mesh.vertices=new[]{Vector3.zero,Vector3.right,Vector3.up};mesh.triangles=new[]{0,1,2};
@@ -124,6 +125,17 @@ namespace TanakaCap.Editor {
     Require(open<.012f&&open>=0,"Closing must have the same prompt response");
    }
    Debug.Log("TANAKACAP_MOUTH_TIMING_OK independent=45/s fps=30,60,120");
+  }
+  static void CheckEyelidTiming(){
+   Require(AvatarDriver.EyelidFollowAmount(0)==0&&AvatarDriver.EyelidFollowAmount(-1)==0,"Eyelid follow must not advance without time");
+   foreach(int fps in new[]{30,60,120}){
+    float closure=0;
+    for(int i=0;i<fps/10;i++)closure=Mathf.Lerp(closure,1,AvatarDriver.EyelidFollowAmount(1f/fps));
+    Require(Mathf.Abs(closure-(1-Mathf.Exp(-4.5f)))<.00001f&&closure>.98f&&closure<=1,"Short closure must be prompt, bounded and fps independent");
+    for(int i=0;i<fps/10;i++)closure=Mathf.Lerp(closure,0,AvatarDriver.EyelidFollowAmount(1f/fps));
+    Require(closure<.012f&&closure>=0,"Eyelids must reopen without lag or overshoot");
+   }
+   Debug.Log("TANAKACAP_EYELID_TIMING_OK independent=45/s fps=30,60,120 pulse=100ms");
   }
  }
 }
