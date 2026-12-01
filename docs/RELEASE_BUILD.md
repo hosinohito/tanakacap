@@ -15,7 +15,7 @@ ZIP不要のローカル試験は `build-release.bat -NoZip -Version <未使用�
 | 場所 | 内容・保管上の注意 |
 | --- | --- |
 | tanakacap / unity/TanakaCap/Assets/TanakaCap / ProjectSettings | Python UI・推論・Unity・Exporterのソース。Git管理 |
-| unity/TanakaCap/Packages | 使用中のlilToon/KlakSpout等の原本。Git管理外の埋め込みパッケージも含めて保管 |
+| unity/TanakaCap/Packages | 配布Player用のKlakSpoutはGit管理済み。lilToonは配布ビルドには不要。アバターを書き出す元Unityプロジェクトでは使用シェーダーを保管する |
 | models | 学習済み原本と取得記録。大容量のためGit管理外。release/models.lock.jsonと照合 |
 | assets-source/licenses/opencv-ffmpeg-sources.zip | 配布に添付する対応ソース。Git管理外、固定版から再作成可能 |
 | release / docs / tracking-settings.json / requirements.lock.txt | 通知原文・ライセンス・設定・手順・依存版。Git管理 |

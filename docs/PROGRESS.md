@@ -2861,3 +2861,13 @@ Python全361 tests成功。UI名称変更の25件は通常権限で一時フォ�
 最終動画results/mouth-closed-fix-20261201/avatar.mp4は指定9/23録画901観測、30.033秒/1280×720/30fps、正規ユーザーtcap/auto-custom、頭可変、実写相対位置モード明示ON、標準正面で保存構図不使用。顔サイズ由来のframed Zは維持。全編復号成功、条件/SHAはreport.json。builds/player/builds/release-playerを更新、検証batを更新し、ユーザーtcap SHA不変を確認。実写表示・実カメラ・ZIP・公開・pushなし。
 
 今回のSPECと検証設定の初回変更は、古い候補収集指示を根拠に自動審査で拒否された。最新の口修正・動画モード・名称統一の原文を示して同じ必要範囲を再審査し承認後に反映した。
+
+## 2026-12-01：配布PlayerのlilToon依存を分離
+
+ユーザー指摘を受け、tcapへマテリアルとシェーダーを収録する既存設計を確認。Player側のlilToon参照・差替え・Always Includedへの登録はなく、配布入力のpackage.json必須チェックとembedded lockを削除した。公開ビルドの手順はlilToon導入不要へ整理し、tcap書き出し元プロジェクトと素材入りHAOLAN検証では引き続き使用シェーダーが必要と区別した。既存のライセンス通知は保持。
+
+results/liltoon-independent-20261201/unity/TanakaCapへGit追跡Unityファイルだけをコピー。初回起動前のLibrary・lilToon package・HAOLAN Assetsが存在しない状態からUnity2022.3.22f1のBuildRelease.Buildを実行しexit0、全ビルド検査・Player・Exporter生成成功。Linearを維持。ログは同ディレクトリ親のbuild.log、Playerはresults/liltoon-independent-20261201/builds/release-player。元VRCプロジェクト・tcapは再生成していない。通常権限ではresults作成がACLで拒否されたため、承認された通常Windows環境で隔離コピーとビルドを実施。入力チェックも成功。
+
+旧Playerと候補へ正規tcap・同一人工replayを入力し301フレーム／10.033秒／1280×720／30fpsで比較。両方全編復号成功、候補のrenderer skippedは0、error/exceptionなし。5地点の全画面RGB平均絶対差は0.13〜0.32/255、花領域は1.09〜1.61/255。パーティクル等を含むため画素完全一致は要求せず、髪・顔・衣装・ピンク花／金色茎の見た目維持を画像確認。候補のmotion-check成功、RGBAは透明1833050／不透明231914／中間8636画素。OBS実受信と全シェーダーvariantは未検証。詳細はresults/liltoon-independent-20261201/render-comparison/comparison-report.json、comparison-1s.png、flower-comparison.png、candidate.mp4。
+
+標準builds/player・builds/release-playerを候補へ入れ替え、旧ディレクトリ全体は同検証ディレクトリのprevious-player／previous-release-playerへ保存。個人avatarsと利用規約を保持し、ユーザーtcap SHA256 0ADC289B5B2B1C871573FEF108C6AAC0EB8310F82ED7F95D34D52872C67D2C44不変。新Assembly-CSharp.dll SHA256 2E66A04CCFC546911F79E2A9B751B867F31F37270AA2E850F3E753E57383CB0F。tools/update-desktop-launcher.ps1で検証batを更新。ZIP・公開・pushなし。

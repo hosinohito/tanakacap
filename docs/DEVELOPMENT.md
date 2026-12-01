@@ -10,7 +10,7 @@
 | ツール | Git、PowerShell、[uv](https://docs.astral.sh/uv/getting-started/installation/) |
 | Python | 3.11系。既存検証環境は3.11.16 |
 | Unity | 2022.3.22f1、Windows64ビルド対応。Unity Hubで有効なライセンスを確認 |
-| 描画 | Built-in Render Pipeline、lilToon 2.3.4、KlakSpout 2.0.6 |
+| 描画 | Built-in Render Pipeline、KlakSpout 2.0.6。アバターのシェーダーはtcapへ収録 |
 | OBS検証 | OBSとSpout2プラグイン。手順は[OBS](OBS.md) |
 
 Unity EditorはPlayer／Exporterのビルドに必要。Pythonだけの編集・単体テストでは起動しない。既存の検証用アバターや録画はGitに含まれず、新規cloneでは使えない。
@@ -75,7 +75,7 @@ print(target)
 
 ## Unityと配布構成のビルド
 
-Unityプロジェクトは`unity/TanakaCap/`。同じプロジェクトを開いたEditorと、更新先を使用中のPlayerを閉じる。Git管理外の埋め込みパッケージは別途用意する。lilToonは[2.3.4のリリースZIP](https://github.com/lilxyzw/lilToon/releases/tag/2.3.4)のパッケージを`unity/TanakaCap/Packages/jp.lilxyzw.liltoon/`へ配置し、直下に`package.json`があることを確認する。
+Unityプロジェクトは`unity/TanakaCap/`。同じプロジェクトを開いたEditorと、更新先を使用中のPlayerを閉じる。配布PlayerとExporterのビルドにlilToonの導入は不要。KlakSpoutはGit管理済み。アバター用のシェーダーは、tcapを書き出す元Unityプロジェクトへ導入し、マテリアルの依存としてtcapへ収録する。素材付きHAOLAN検証ビルドだけは下記のlilToon原本を用意する。
 
 ```powershell
 # 対応ソースを準備し、不足・変更された入力を確認

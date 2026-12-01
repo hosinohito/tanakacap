@@ -12,6 +12,7 @@
 
 ## 現在の作業・公開状態
 
+- **配布ビルドのシェーダー依存**：lilToonはtcap書き出し元に必要で、配布Player／Exporterには不要。必須入力チェックとembedded lockを整理済み。Git追跡ファイルだけ・初回Libraryなし・lilToonなしの隔離ビルドと正規tcap比較描画／motion検査が成功。builds/player・builds/release-playerはこの候補へ更新済み。旧Playerはresults/liltoon-independent-20261201/previous-playerとprevious-release-playerに保持。比較と制限はPROGRESS末尾、結果は同ディレクトリrender-comparison/comparison-report.json。検証batの指定9/23録画・実写相対位置モードONは維持。原本tcapは不変。
 - **現在の変更**：口・瞬きの補間を頭追従から分離し45/sへ統一。さらにユーザー指示で閉口基準の校正・開閉ヒステリシス・確実閉口時の開口残留解消とMMD「う」の閉口破りを修正。表示カメラから独立した「実写相対位置モード」、FPS操作・全構図正面リセット・自動保存／次回復元も実装済み。名称は最新ユーザー指定で統一し、内部image_position識別子は維持。Python361テスト、Unityビルド検査、実Player回帰成功。実際のマウス／キー操作感と閉口の実人物品質はユーザー確認待ち。口の条件・限界は[表情仕様](docs/EXPRESSION_PORTABILITY.md#閉口の基準と母音混合)、要件は[SPEC](docs/SPEC.md#口の追従と独立カメラ操作)、操作は[user_guide](docs/user_guide.txt)、結果はPROGRESS末尾。公開／ZIP作成は未指示。
 
 - **[v0.1.6を正式公開済み](https://github.com/hosinohito/tanakacap/releases/tag/v0.1.6)**。ユーザーが比較後に公開を承認。原本再ビルド・Python350テスト・揺れ物/接触の人工検査・実Player検査・混入監査を実施。配布物は `builds/releases/0.1.6-final/release-report.json` 記載のpart01/part02だけ。GitHub上のサイズ・SHA256・承認済み本文を照合済み。公開タグのコミットはd6fa30f。旧0.1.6/途中候補はユーザー指示で削除済み。oversize-local-only.zipは非公開。監査はresults/public-data-audit-0.1.6-final.json、0件。
