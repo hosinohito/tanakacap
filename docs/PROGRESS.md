@@ -2831,3 +2831,5 @@ CaptureCameraReferenceを独立基準点として、画像内XY・顔サイズ�
 Python350テスト成功。Unity BuildReleaseの口応答30/60/120fps・既存表情/色/揺れ物/接触などの検査とビルド成功。実Playerのmotion-checkで口8チャネル×頭静止/回転×固定/可変追従の独立性、表示カメラ移動/回転/FOV/aspect変更後も画像XY・顔距離・欠測目線不変を確認。専用framing-checkで右buttonの入力gate・保存/同じLoad経路での復元・起動時上書きなし・リセット後再起動相当・フォーカス解除を検査し成功。実際のマウス/キー操作感は未確認。results/mouth-camera-20261201/{motion.log,framing.log}。最終ビルドresults/mouth-camera-build-final-20261201.log。通常sandboxでUnityログ作成前に終了したため、承認済み通常Windows環境でビルドした。
 
 保存9/11録画900観測を通常Session経路で処理し、推論完了・受信・描画を確認（recorded-session.json）。実カメラ取得・実写表示なし。口の見た目/撮影からの総遅延/実カメラとの厳密な位置一致はユーザー品質確認待ち。builds/release-playerをbuilds/playerへ反映し、ユーザーtcapのSHA256 0ADC289B5B2B1C871573FEF108C6AAC0EB8310F82ED7F95D34D52872C67D2C44不変を確認。tools/update-desktop-launcher.ps1でtanakacap-test.bat更新。ローカルUIの既存録画選択は9/21であり上書きしない。ZIP作成・公開・pushなし。
+
+現状アバター動画をresults/mouth-camera-video-20261201/avatar.mp4へ作成。9/11保存1200観測（depth-fixed.jsonl）を最終Player＋正規ユーザーtcap/auto-customで再生し、1280×720/30fps/1201枚/40.033秒。頭は可変追従、画像位置は既定OFF、標準正面で保存構図は不使用。Player exit0/VIDEO_OKとFFmpeg全編復号成功、10秒の画像でピンク衣装・緑眼・眼鏡なしを確認。入力/Player/アバターSHAは同階層report.json。実写表示なし。現状動画1本で、新旧比較やカメラ操作デモではない。口の見た目の評価はユーザー待ち。
