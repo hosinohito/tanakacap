@@ -101,7 +101,7 @@ def commands(config, port, status_port, player_pid=0):
     else:player+=['--render-fps',str(cap)]
     if not c['aa']:player+=['--no-edge-aa']
     if not c['preview']:player+=['--no-preview']
-    if c['image_position']=='on':player+=['--follow-image-position']
+    player+=['--follow-image-position' if c['image_position']=='on' else '--no-follow-image-position']
     if c['preview'] and c['background']!='none':player+=['--preview-background',c['background']]
     for key,value,flag in [('gaze_response','legacy','--legacy-gaze-response'),('head_follow','adaptive','--adaptive-head-follow'),('brow_follow','direct','--no-adaptive-brow-follow')]:
         if c[key]==value:player+=[flag]

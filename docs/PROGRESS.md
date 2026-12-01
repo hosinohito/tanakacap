@@ -2879,3 +2879,13 @@ setup.ps1は既存venvでも指定版（3.11またはパッチ指定）、Window
 虹彩LICENSEは追跡済みIris-Apache-2.0.txtをモデルlockのSHAで確認して準備し、異なる既存ファイルを上書きしない。モデル取得は配布3種をreleaseモデルlock、研究3種をcatalogの固定SHAへ照合し、検証前のデータは一時領域へ置く。既存モデル／receiptの自己整合だけでは通さず、変更・中断時は既存原本を保持。研究3種の固定SHAは既存実体とreceiptの一致による再現性基準で、上流真正性を新たに確認したものではない。配布UIに自動fetch経路はなく、同梱モデルによる通常推論は変えない。モデルlockのない配布フォルダーからの手動fetchは開発checkoutへ案内して停止する。
 
 新規19テストを含む全380 tests成功。通常権限では既知のresults一時領域ACLにより41件の準備エラーとなったため、ACLを変更せず承認済み通常Windows環境で再実行。Python3.11.16で配布preflight／inputs成功、要求3.11.9の不一致をexit1で確認。既存6モデルの期待SHA／receiptと虹彩LICENSEを取得・書換なしで確認。PowerShell構文検査成功。別PCでのビルド、Unity再ビルド、モデル実取得、依存同期、ZIP・公開・pushは今回未実施。検証batの入力と操作方法は変更していない。
+
+## 2026-12-01：既定位置追従・目線短欠測保持と0.1.7準備
+
+最新ユーザー指示で実写相対位置モードを未指定時ONへ変更。UI／配布example／直接Player起動を統一し、保存済みOFFは変更しない。UIはON/OFFを明示引数で渡し、直接起動は--no-follow-image-positionでOFF（両指定時もOFF優先）。全381 Pythonテスト成功。
+
+目線は有効値を得た後の欠測状態から0.4秒、頭相対現在角を保持。超過dtだけ2/sで基準方向へ復帰し、再検出時は従来22/s。初回未検出には保持せず、明示OFFは頭正面へ戻す。通信停止は既存鮮度0.3秒でstaleになってから猶予開始するため最終観測から約0.7秒後に復帰する。入力モデル・閾値は維持。lilToonなし隔離プロジェクトからUnityビルド成功、TANAKACAP_GAZE_LOSS_TIMING_OKと実PlayerのTANAKACAP_GAZE_LOSS_HOLD_OK／MOTION_PATH_OKを確認。ログresults/gaze-hold-build-20261201.log、results/gaze-hold-20261201/motion.log。実人物の目線品質は未確認。
+
+最新版をbuilds/playerとbuilds/release-playerへ反映。指定9/23録画の既存検証batで起動でき、原本tcapを変更しない。正式版名はユーザーが1.7.0から0.1.7へ訂正、編集済みrelease/RELEASE_NOTES_0.1.7.mdを保持。検証したPlayerを使い-SkipUnity -Publishableで梱包、runtime／license検査とZIP検査成功。成果物はbuilds/releases/0.1.7/release-report.jsonのpart01/part02のみ。oversize-local-only.zipは公開しない。
+
+監査の古いUI既定辞書を追跡ui-settings.example.jsonとの完全一致へ置換し、個人設定検知を維持。自動承認レビューが旧静的監査指示を理由にこの変更と最終記録を拒否したため保留したが、ユーザーの最新『全部許可する』を示した再審査で承認後に反映した。リリース公開／pushは別担当が最終混入監査後に実施する。

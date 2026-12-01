@@ -1,4 +1,5 @@
 {
   "avatar": "avatars/avatar.tcap",
-  "camera": 0
+  "camera": 0,
+  "image_position": "on"
 }

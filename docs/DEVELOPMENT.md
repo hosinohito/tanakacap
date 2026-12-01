@@ -132,6 +132,8 @@ New-Item -ItemType Directory -Force results | Out-Null
 
 ## 開発UI・設定・ログ
 
+Playerを直接起動した場合も実写相対位置モードは既定ON。`--follow-image-position`は明示ON、`--no-follow-image-position`は明示OFFで、両方指定した場合はOFFを優先する。UIは保存された選択を明示引数で渡す。
+
 ```powershell
 .\run-ui.ps1
 # デスクトップの通常／検証ランチャーを再生成
@@ -233,7 +235,7 @@ Player SettingsのColor SpaceはLinearを維持する。BuildRelease/BuildPlayer
 
 ### 腕・実写相対位置モードの開発中検証
 
-現在のローカル録画選択はHANDOFFとui-settings.jsonで確認する。builds/player と builds/release-player は開発中の修正を含む検証版で、公開済みZIPと区別する。「実写相対位置モード」は「実験」タブの同名項目で切り替える（既定OFF）。内部設定名は`image_position`、Player引数は`--follow-image-position`を維持する。PythonとPlayerを同時更新する。
+現在のローカル録画選択はHANDOFFとui-settings.jsonで確認する。builds/player と builds/release-player は開発中の修正を含む検証版で、公開済みZIPと区別する。「実写相対位置モード」は「実験」タブの同名項目で切り替える（未指定時既定ON、保存済みOFFは維持）。内部設定名は`image_position`、Player引数は`--follow-image-position`を維持する。PythonとPlayerを同時更新する。
 
 tools/diagnostics/record_arm_release_baseline.py は指定録画の1200観測を保存し、tools/diagnostics/reprocess_arm_release.py は同一観測・30fpsの旧5dcce24/現行奥行き方式を再計算する。現状この2スクリプトはHANDOFFの指定録画用。実写を表示しない。Playerの --render-replay <jsonl> --video-output <新規mp4> --ffmpeg <exe> でアバター動画を出力する。位置追従・ねじり分担の実骨検査は --snapshot <png> --motion-check で実行し、ログの TANAKACAP_IMAGE_POSITION_CHECK_OK と TANAKACAP_TWIST_DISTRIBUTION_CHECK_OK を確認する。数値の成功だけで録画の見た目を合格扱いしない。
 

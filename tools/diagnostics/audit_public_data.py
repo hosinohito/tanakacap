@@ -47,7 +47,8 @@ def audit_zip(path):
                 else:images.append(name)
             if p.name=='ui-settings.json':
                 data=json.loads(z.read(name))
-                if data!={'avatar':'avatars/avatar.tcap','camera':0}:failures.append(name+': non-default settings')
+                expected=json.loads((Path(__file__).resolve().parents[2]/'ui-settings.example.json').read_text(encoding='utf-8'))
+                if data!=expected:failures.append(name+': non-default settings')
             if p.suffix=='.unitypackage':
                 with tarfile.open(fileobj=io.BytesIO(z.read(name)),mode='r:gz') as package:
                     for member in package:

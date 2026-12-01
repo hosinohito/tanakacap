@@ -97,6 +97,7 @@ namespace TanakaCap
         Transform leftEye,rightEye;
         Quaternion leftEyeRest,rightEyeRest;
         Vector2 gazeAngles;
+        readonly GazeLossGrace gazeLossGrace=new GazeLossGrace();
         bool faceDistanceEnabled=true;
         bool followImagePosition,imagePositionEstablished;
         Vector3 imagePosition;
@@ -356,7 +357,7 @@ namespace TanakaCap
                 MouthCornerEmphasis=emphasis;
             }
             faceDistanceEnabled=Array.IndexOf(args,"--no-face-distance")<0;
-            followImagePosition=Array.IndexOf(args,"--follow-image-position")>=0;
+            followImagePosition=Array.IndexOf(args,"--no-follow-image-position")<0;
             seatedDistance=Array.IndexOf(args,"--face-distance-translate")<0;
             framedDistance=seatedDistance && Array.IndexOf(args,"--face-distance-seated")<0;
             ConfigureHandContact(args);
@@ -777,9 +778,14 @@ namespace TanakaCap
         void DriveGaze(TrackingPacket packet,bool live,float dt)
         {
             bool valid=gazeEnabled && live && packet!=null && packet.gazeTracked;
+            float followDelta=gazeLossGrace.FollowDelta(gazeEnabled,valid,dt);
             var target=valid?FacialExaggeration.GazeTarget(new Vector2(packet.gazeYaw,packet.gazePitch),gazeGain*exaggeration.EyeGain,legacyGazeResponse):(gazeEnabled?CameraGazeTarget():Vector2.zero);
-            gazeAngles=Vector2.Lerp(gazeAngles,target,1-Mathf.Exp(-Mathf.Max(0,dt)*(valid?22f:2f)));
-            if(gazeAngles.sqrMagnitude<.0001f)gazeAngles=Vector2.zero;
+            // Short loss keeps the current head-relative direction, not the last target.
+            // Only the portion of a frame beyond the grace period starts returning.
+            if(followDelta>0){
+                gazeAngles=Vector2.Lerp(gazeAngles,target,1-Mathf.Exp(-followDelta*(valid?22f:2f)));
+                if(gazeAngles.sqrMagnitude<.0001f)gazeAngles=Vector2.zero;
+            }
             for(int eyeIndex=0;eyeIndex<2;eyeIndex++)
             {
                 var eye=eyeIndex==0?leftEye:rightEye;
@@ -834,6 +840,7 @@ namespace TanakaCap
 
         void CheckGaze()
         {
+            CheckGazeLossHold();
             if(!leftEye || !rightEye)throw new Exception("HAOLAN eye bones missing");
             var saved=gazeAngles;bool enabled=gazeEnabled;gazeEnabled=true;
             gazeAngles=Vector2.zero;DriveGaze(null,false,0);
@@ -922,7 +929,11 @@ namespace TanakaCap
                     var direction=Quaternion.Inverse(frame)*(delta*(frame*Vector3.forward));
                     if((!gazeIrisMode || !gazeMesh) && (direction.x*sign<.20f || direction.y*sign>-.10f))throw new Exception("Gaze bone direction mismatch");
                 }
-                var targetCamera=CameraGazeTarget();var before=gazeAngles-targetCamera;DriveGaze(null,false,1f/60);
+                var targetCamera=CameraGazeTarget();var before=gazeAngles-targetCamera;
+                var held=gazeAngles;
+                DriveGaze(null,false,GazeLossGrace.HoldSeconds);
+                if(gazeAngles!=held)throw new Exception("Short gaze loss did not hold");
+                DriveGaze(null,false,1f/60);
                 if((gazeAngles-targetCamera).magnitude<before.magnitude*.95f || (gazeAngles-targetCamera).magnitude>=before.magnitude)
                     throw new Exception("Lost gaze snapped instead of slowly returning");
                 for(int i=0;i<180;i++)DriveGaze(null,false,1f/60);

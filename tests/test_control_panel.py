@@ -5,13 +5,25 @@ from tanakacap.camera_display import DISPLAY_FLAG
 from tanakacap.live_status import LiveStatus
 
 
-def test_image_position_is_opt_in_and_available_without_body_network():
+def test_image_position_defaults_on_and_can_be_disabled_without_body_network():
     for mode in ui.MODES:
         config=dict(ui.DEFAULT,source='video',video='test.avi',mode=mode)
         player,_=ui.commands(config,40001,40002)
-        assert '--follow-image-position' not in player
-        player,_=ui.commands(dict(config,image_position='on'),40001,40002)
         assert '--follow-image-position' in player
+        player,_=ui.commands(dict(config,image_position='off'),40001,40002)
+        assert '--no-follow-image-position' in player
+        assert '--follow-image-position' not in player
+
+
+def test_image_position_saved_off_is_preserved(tmp_path,monkeypatch):
+    import json
+    saved=tmp_path/'ui-settings.json'
+    monkeypatch.setattr(ui,'SETTINGS',saved)
+    assert ui.load_settings()['image_position']=='on'
+    saved.write_text(json.dumps({'image_position':'off'}))
+    assert ui.load_settings()['image_position']=='off'
+    saved.write_text('{}')
+    assert ui.load_settings()['image_position']=='on'
 
 
 def test_recorded_test_selects_video_without_requiring_a_camera(tmp_path,monkeypatch):

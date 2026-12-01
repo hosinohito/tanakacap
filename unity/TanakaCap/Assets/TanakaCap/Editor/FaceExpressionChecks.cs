@@ -5,6 +5,7 @@ namespace TanakaCap.Editor {
   public static void Run(){
    CheckMouthTiming();
    CheckEyelidTiming();
+   CheckGazeLossTiming();
    CheckClosedMouthVowels();
    var root=new GameObject("ExpressionFixture");var renderer=root.AddComponent<SkinnedMeshRenderer>();var mesh=new Mesh();
    try {
@@ -158,6 +159,25 @@ namespace TanakaCap.Editor {
     Require(closure<.012f&&closure>=0,"Eyelids must reopen without lag or overshoot");
    }
    Debug.Log("TANAKACAP_EYELID_TIMING_OK independent=45/s fps=30,60,120 pulse=100ms");
+  }
+  static void CheckGazeLossTiming(){
+   foreach(int fps in new[]{15,30,60,120}){
+    var grace=new GazeLossGrace();
+    Require(grace.FollowDelta(true,false,.2f)==.2f,"Never-observed gaze must not hold");
+    grace.FollowDelta(true,true,1f/fps);
+    float elapsed=0;
+    for(int i=0;i<fps;i++)elapsed+=grace.FollowDelta(true,false,1f/fps);
+    Require(Mathf.Abs(elapsed-.6f)<.00001f,"Gaze loss timing must use seconds, not frames");
+    Require(grace.FollowDelta(true,false,.1f)>.099f,"Repeated missing frames must not renew grace");
+    grace.FollowDelta(true,true,1f/fps);
+    Require(grace.FollowDelta(true,false,.3f)==0,"Reacquisition must renew grace");
+    Require(Mathf.Abs(grace.FollowDelta(true,false,.3f)-.2f)<.00001f,"Boundary frame must return only for excess time");
+    grace.FollowDelta(true,true,0);
+    Require(grace.FollowDelta(false,false,.1f)==.1f,"Disabled gaze must bypass hold");
+    Require(grace.FollowDelta(true,false,.1f)==.1f,"Re-enabled unseen gaze must not reuse stale hold");
+    Require(grace.FollowDelta(true,false,-1)==0,"Negative time must not advance gaze");
+   }
+   Debug.Log("TANAKACAP_GAZE_LOSS_TIMING_OK hold=.4s fps=15,30,60,120");
   }
  }
 }
