@@ -13,6 +13,8 @@ Start-Transcript -Path $taskBuildLog | Out-Null
 $taskTranscript=$true
 Write-Host "Build log: $taskBuildLog"
 if(-not (Test-Path -LiteralPath '.venv/Scripts/python.exe')){throw 'Missing .venv. Follow README.md to create the locked Python environment.'}
+& '.\.venv\Scripts\python.exe' -X utf8 tools/check_python_runtime.py --release
+if($LASTEXITCODE){throw 'Python is unsuitable for portable packaging. See docs/DEVELOPMENT.md; no build or download was started.'}
 if(-not $SkipUnity -and -not (Test-Path -LiteralPath $Unity)){throw "Unity 2022.3.22f1 not found: $Unity"}
 if(-not $CheckOnly -and -not (Test-Path -LiteralPath 'assets-source/licenses/opencv-ffmpeg-sources.zip')){
  & '.\.venv\Scripts\python.exe' -X utf8 tools/prepare_ffmpeg_sources.py

@@ -12,6 +12,7 @@
 
 ## 現在の作業・公開状態
 
+- **別環境ビルド準備**：setupとCIに既存Python版／x64／CPython／Tk・Tclの事前検査、配布入口に基底Pythonの梱包必須ファイル検査を追加。既存venv不一致は保持して停止。虹彩LICENSEはsetupで追跡済み本文から準備し、モデル取得／再利用は期待SHAで検証する。Python380テストと現在環境のpreflight／配布入力検査成功。実別PCビルドはユーザー担当で未実施。手順はDEVELOPMENT、詳細はPROGRESS末尾。Unity／モデル実取得／依存更新／ZIP／公開は今回実行していない。
 - **配布ビルドのシェーダー依存**：lilToonはtcap書き出し元に必要で、配布Player／Exporterには不要。必須入力チェックとembedded lockを整理済み。Git追跡ファイルだけ・初回Libraryなし・lilToonなしの隔離ビルドと正規tcap比較描画／motion検査が成功。builds/player・builds/release-playerはこの候補へ更新済み。旧Playerはresults/liltoon-independent-20261201/previous-playerとprevious-release-playerに保持。比較と制限はPROGRESS末尾、結果は同ディレクトリrender-comparison/comparison-report.json。検証batの指定9/23録画・実写相対位置モードONは維持。原本tcapは不変。
 - **現在の変更**：口・瞬きの補間を頭追従から分離し45/sへ統一。さらにユーザー指示で閉口基準の校正・開閉ヒステリシス・確実閉口時の開口残留解消とMMD「う」の閉口破りを修正。表示カメラから独立した「実写相対位置モード」、FPS操作・全構図正面リセット・自動保存／次回復元も実装済み。名称は最新ユーザー指定で統一し、内部image_position識別子は維持。Python361テスト、Unityビルド検査、実Player回帰成功。実際のマウス／キー操作感と閉口の実人物品質はユーザー確認待ち。口の条件・限界は[表情仕様](docs/EXPRESSION_PORTABILITY.md#閉口の基準と母音混合)、要件は[SPEC](docs/SPEC.md#口の追従と独立カメラ操作)、操作は[user_guide](docs/user_guide.txt)、結果はPROGRESS末尾。公開／ZIP作成は未指示。
 

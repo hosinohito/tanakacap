@@ -2871,3 +2871,11 @@ results/liltoon-independent-20261201/unity/TanakaCapへGit追跡Unityファイ�
 旧Playerと候補へ正規tcap・同一人工replayを入力し301フレーム／10.033秒／1280×720／30fpsで比較。両方全編復号成功、候補のrenderer skippedは0、error/exceptionなし。5地点の全画面RGB平均絶対差は0.13〜0.32/255、花領域は1.09〜1.61/255。パーティクル等を含むため画素完全一致は要求せず、髪・顔・衣装・ピンク花／金色茎の見た目維持を画像確認。候補のmotion-check成功、RGBAは透明1833050／不透明231914／中間8636画素。OBS実受信と全シェーダーvariantは未検証。詳細はresults/liltoon-independent-20261201/render-comparison/comparison-report.json、comparison-1s.png、flower-comparison.png、candidate.mp4。
 
 標準builds/player・builds/release-playerを候補へ入れ替え、旧ディレクトリ全体は同検証ディレクトリのprevious-player／previous-release-playerへ保存。個人avatarsと利用規約を保持し、ユーザーtcap SHA256 0ADC289B5B2B1C871573FEF108C6AAC0EB8310F82ED7F95D34D52872C67D2C44不変。新Assembly-CSharp.dll SHA256 2E66A04CCFC546911F79E2A9B751B867F31F37270AA2E850F3E753E57383CB0F。tools/update-desktop-launcher.ps1で検証batを更新。ZIP・公開・pushなし。
+
+## 2026-12-01：別環境ビルドの残る前提を検査
+
+setup.ps1は既存venvでも指定版（3.11またはパッチ指定）、Windows x64、CPython3.11、Tk/Tclを依存同期前に確認する。不完全／不一致のvenvを削除せず停止し、保管して再構成する案内を出す。CIも既存venvを無条件作り直さない。配布入口は基底Pythonのexe／python311等DLL／VCランタイム／LICENSE／Lib・DLLs・tclをネット取得やUnity起動前に確認し、直接Python梱包呼出にも適用。開発だけの場合に配布ファイルの全要件は課さない。
+
+虹彩LICENSEは追跡済みIris-Apache-2.0.txtをモデルlockのSHAで確認して準備し、異なる既存ファイルを上書きしない。モデル取得は配布3種をreleaseモデルlock、研究3種をcatalogの固定SHAへ照合し、検証前のデータは一時領域へ置く。既存モデル／receiptの自己整合だけでは通さず、変更・中断時は既存原本を保持。研究3種の固定SHAは既存実体とreceiptの一致による再現性基準で、上流真正性を新たに確認したものではない。配布UIに自動fetch経路はなく、同梱モデルによる通常推論は変えない。モデルlockのない配布フォルダーからの手動fetchは開発checkoutへ案内して停止する。
+
+新規19テストを含む全380 tests成功。通常権限では既知のresults一時領域ACLにより41件の準備エラーとなったため、ACLを変更せず承認済み通常Windows環境で再実行。Python3.11.16で配布preflight／inputs成功、要求3.11.9の不一致をexit1で確認。既存6モデルの期待SHA／receiptと虹彩LICENSEを取得・書換なしで確認。PowerShell構文検査成功。別PCでのビルド、Unity再ビルド、モデル実取得、依存同期、ZIP・公開・pushは今回未実施。検証batの入力と操作方法は変更していない。

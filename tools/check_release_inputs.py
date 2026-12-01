@@ -4,12 +4,13 @@ import importlib.metadata as metadata
 import json
 from pathlib import Path
 import re
+from check_python_runtime import check as check_python
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def check():
-    errors = []
+    errors = check_python(release=True)
     def require(relative, expected=None):
         p = ROOT / relative
         if not p.is_file():

@@ -26,6 +26,8 @@ ZIP不要のローカル試験は `build-release.bat -NoZip -Version <未使用�
 
 認証済みUnity 2022.3.22f1（現在Personal）、lockどおりの開発venv、同梱対象モデルが必要。公開Playerは `BuildRelease.Build` で空のシーンから作り、原本アバター/検証動画/VRChat SDKを配布へ含めない。ExporterはUnitypackageとして同時生成。Playerのビルドは `builds/release-player`、梱包結果は `builds/releases/<version>`。既存バージョンは上書きせず、新しい版名を渡す。`-SkipUnity` は既存release-playerを使用する。
 
+PythonはWindows x64のCPython 3.11とTk/Tclを要求し、配布用基底Pythonのexe・DLL・標準ライブラリ・Tclディレクトリが揃うかを最初に検査する。CIでも既存venvが不適合なら自動削除せず停止する。setupの版指定・環境保管と再作成手順はDEVELOPMENTを参照。虹彩LICENSEはsetupが追跡済み通知からモデルlockのSHA照合付きで準備する。
+
 ## ZIPの内容
 
 - `プラグイン/TanakaCapExporter.unitypackage`：利用者のVRCSDK環境にインポート。

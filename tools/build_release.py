@@ -10,6 +10,7 @@ import subprocess
 import sys
 import zipfile
 from audit_release_licenses import audit
+from check_python_runtime import check as check_python
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -20,6 +21,8 @@ def sha(path):
     return h.hexdigest()
 
 def run(version,publishable=False,zip_output=True,output_name=None):
+    problems = check_python(release=True)
+    if problems:raise RuntimeError('Portable Python requirements failed: ' + '; '.join(problems))
     if not re.fullmatch(r'[0-9A-Za-z][0-9A-Za-z._-]{0,60}',version):raise ValueError('Invalid version')
     output_name=output_name or version
     if not re.fullmatch(r'[0-9A-Za-z][0-9A-Za-z._-]{0,60}',output_name):raise ValueError('Invalid output name')

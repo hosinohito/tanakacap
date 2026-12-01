@@ -19,7 +19,12 @@ jobs:
       - name: Prepare pinned runtime and local model cache
         shell: pwsh
         run: |
-          uv venv --python 3.11 .venv
+          if ((Test-Path .venv) -and -not (Test-Path .venv/Scripts/python.exe)) { throw 'Existing .venv is incomplete; preserve/rename it before retrying.' }
+          if (-not (Test-Path .venv/Scripts/python.exe)) {
+            uv venv --python 3.11 .venv
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+          .venv/Scripts/python.exe tools/check_python_runtime.py --release --requested 3.11
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           uv pip sync --python .venv/Scripts/python.exe requirements.lock.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

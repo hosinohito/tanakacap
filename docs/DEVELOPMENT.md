@@ -26,7 +26,15 @@ Set-Location tanakacap
 
 [setup.ps1](../setup.ps1)は`.venv`を作成し、[requirements.lock.txt](../requirements.lock.txt)に従って依存を同期する。再実行でもlockへ同期される。CUDA/cuDNNもここから導入し、CPUへの暗黙の代替をGPU動作の成功と扱わない。
 
+`-Python`は`3.11`または`3.11.16`のような版指定。既存venvでもWindows x64／CPython 3.11／指定版／Tk・Tclを依存同期前に確認する。不一致・不完全なvenvは自動削除しない。必要なら既存`.venv`を別名で保管してから再実行する。`3.11`指定はパッチ版を固定せず、完全な版指定は既存環境にも厳密に適用する。
+
+開発実行と配布梱包の条件は異なる。配布ビルドは基底Pythonから`python.exe`・`pythonw.exe`・`python3.dll`・`python311.dll`・VCランタイム2 DLL・LICENSE.txtと`Lib`・`DLLs`・`tcl`を同梱するため、これらを備えた通常のWindows版Pythonが必要。埋め込み版や必要ファイルを省いた構成は使えない。`tools/check_python_runtime.py --release`でネット取得／Unity起動より前に確認する。現在のuv取得3.11.16では成功しているが、別PCでのビルド保証ではない。
+
 初回はネットワーク接続が必要。RTMW-L、DWPose-L、YOLOX-m-human、RTMW3D-Xを`models/`へ取得する。取得先は[モデルカタログ](../models/catalog.json)、配布対象の同一性は[モデルlock](../release/models.lock.json)を参照。SAM／HaMeR／MANOは比較研究用で、通常の導入には不要。
+
+取得時と既存モデル再利用時に期待SHA256を照合する。配布モデルはモデルlock、研究用モデルはカタログの固定SHAを使う。上流の同じURLが更新されても新しい重みを自動採用せず停止する。研究用3種のSHAは既存実体とreceiptの一致から固定した再現性基準であり、上流の真正性を新たに証明するものではない。検証前の取得物は一時領域に置き、既存モデルを上書きしない。
+
+`fetch`は開発checkout用の明示コマンド。配布版UIは同梱モデルを使い、自動取得しない。モデルlockを持たない配布フォルダーでの配布対象モデルfetchは停止する。モデルを更新する場合は開発checkoutで同一性・配布条件を再確認する。
 
 PowerShellの実行ポリシーで拒否される環境では、必要に応じてそのターミナルだけ許可する。
 
@@ -67,7 +75,7 @@ print(target)
 '@ | .\.venv\Scripts\python.exe -
 ```
 
-上流のLICENSEも取得物とともに保管する。出典・許諾記録は[THIRD_PARTY.md](THIRD_PARTY.md)。モデルの商用利用・再配布条件は[モデル監査](MODEL_LICENSE_DECISIONS.md)で確認済み。目線を使わず確認したい場合は`tracking-settings.json`の`gaze_enabled`だけを`false`へ変更して起動できる。
+虹彩モデルのLICENSEはsetup.ps1が追跡済み通知本文から`models/iris-landmark.LICENSE`へ準備し、モデルlockのSHA256と照合する。既存ファイルが異なる場合は上書きせず停止する。旧セットアップ済み環境では`.\.venv\Scripts\python.exe -c "from tanakacap.models import prepare_licenses; prepare_licenses()"`でこの準備だけを実行できる。出典・許諾記録は[THIRD_PARTY.md](THIRD_PARTY.md)。モデルの商用利用・再配布条件は[モデル監査](MODEL_LICENSE_DECISIONS.md)で確認済み。目線を使わず確認したい場合は`tracking-settings.json`の`gaze_enabled`だけを`false`へ変更して起動できる。
 
 ### 頭専用モデル
 
